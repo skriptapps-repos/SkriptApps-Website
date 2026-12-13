@@ -1,6 +1,6 @@
 //! Port de src/app/actions2.ts (cœurs, votes, amis, forum d'aide, signalements)
 use crate::act::*;
-use crate::actions::{on as _on, raw as _raw, req, s, Fd};
+use crate::actions::{req, s, Fd};
 use crate::config::site_url;
 use crate::ctx::Ctx;
 use crate::email::{email_layout, esc, send_email};
@@ -18,7 +18,7 @@ fn rerr(r: &crate::sb::SbResult) -> String { r.error.clone().unwrap_or_default()
 fn jlen(v: &str) -> usize { v.encode_utf16().count() }
 fn del(ctx: &Ctx, path: String) -> impl std::future::Future<Output = crate::sb::SbResult> + '_ { async move { rest(ctx, &path, Opts { method: Some("DELETE"), prefer: minimal(), ..Default::default() }).await } }
 fn patch(ctx: &Ctx, path: String, body: Value) -> impl std::future::Future<Output = crate::sb::SbResult> + '_ { async move { rest(ctx, &path, Opts { method: Some("PATCH"), body: Some(body), prefer: minimal(), ..Default::default() }).await } }
-fn post(ctx: &Ctx, path: &str, body: Value) -> impl std::future::Future<Output = crate::sb::SbResult> + '_ { let p = path.to_string(); async move { rest(ctx, &p, Opts { method: Some("POST"), body: Some(body), prefer: minimal(), ..Default::default() }).await } }
+fn post<'a>(ctx: &'a Ctx, path: &str, body: Value) -> impl std::future::Future<Output = crate::sb::SbResult> + 'a { let p = path.to_string(); async move { rest(ctx, &p, Opts { method: Some("POST"), body: Some(body), prefer: minimal(), ..Default::default() }).await } }
 fn nz(v: String) -> Value { if v.is_empty() { Value::Null } else { Value::String(v) } }
 fn first(r: &crate::sb::SbResult) -> Option<Value> { r.rows::<Value>().into_iter().next() }
 fn vs(v: &Value, k: &str) -> Option<String> { v.get(k).and_then(|x| x.as_str()).map(String::from) }

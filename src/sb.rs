@@ -195,8 +195,10 @@ pub async fn supabase_fetch(ctx: &Ctx, path: &str, opts: Opts) -> SbResult {
 }
 
 /// Raccourci PostgREST : rest(ctx, "/profiles?select=*", opts)
-pub async fn rest(ctx: &Ctx, path: &str, opts: Opts) -> SbResult {
-    supabase_fetch(ctx, &format!("/rest/v1{path}"), opts).await
+/// Le chemin est copié tout de suite : le futur ne l'emprunte pas (indispensable pour `tokio::join!` avec des `format!` temporaires)
+pub fn rest<'a>(ctx: &'a Ctx, path: &str, opts: Opts) -> impl std::future::Future<Output = SbResult> + 'a {
+    let full = format!("/rest/v1{path}");
+    async move { supabase_fetch(ctx, &full, opts).await }
 }
 
 /// Nombre de lignes (en-tête Content-Range)
