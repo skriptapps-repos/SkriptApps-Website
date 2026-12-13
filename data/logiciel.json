@@ -1,0 +1,59 @@
+{
+ "slug": "skript-draft",
+ "nom": "Skript Draft",
+ "slogan": "Le cahier numérique pour prendre et organiser ses cours.",
+ "description": "Une application Windows de prise de notes : feuille à grands carreaux Seyès, classeurs par matières, formules de maths, tableaux, images, export PDF et assistant IA.",
+ "plateformes": [
+  "Windows"
+ ],
+ "architecture": "Windows 10 / 11, 64 bits",
+ "githubUrl": "https://github.com/Ridyx89/Skript-Draft",
+ "releasesUrl": "https://github.com/Ridyx89/Skript-Draft/releases",
+ "issuesUrl": "https://github.com/Ridyx89/Skript-Draft/issues/new",
+ "presentation": [
+  {
+   "titre": "Présentation générale",
+   "contenu": "Skript Draft est une application Windows de prise de notes pour les cours. Elle reproduit la feuille à grands carreaux Seyès et réunit au même endroit classeurs, matières, chapitres, formules de maths, tableaux, images, export PDF et assistant IA."
+  },
+  {
+   "titre": "Une feuille qui ressemble à du papier",
+   "contenu": "Le cahier s'adapte à ta façon d'écrire :",
+   "points": [
+    "Quadrillage au choix : Seyès, petits carreaux, lignes, points ou aucun, avec une taille de carreaux réglable.",
+    "Formats de page A3, A4, A5, A6, B5, Letter et Legal, en portrait ou en paysage.",
+    "Interligne et espacement des paragraphes réglables, texte aligné sur les carreaux.",
+    "30 polices dont 16 écritures manuscrites."
+   ]
+  },
+  {
+   "titre": "Tout pour rédiger",
+   "contenu": "Des outils de mise en forme pensés pour les cours :",
+   "points": [
+    "Formules de maths, fractions et nombreux symboles.",
+    "Tableaux de 1 à 15 lignes et colonnes, images et dessins redimensionnables.",
+    "Onglet Dessin : traits, flèches, formes, crayon, texte et remplissage.",
+    "Puces et numérotations, table des matières, rechercher / remplacer, pinceau de mise en forme."
+   ]
+  },
+  {
+   "titre": "Organisation, import et export",
+   "contenu": "Tes cours restent rangés et se partagent facilement :",
+   "points": [
+    "Plusieurs classeurs avec nom et couleur, matières, chapitres et dossiers dans les dossiers, réorganisables par glisser-déposer.",
+    "Import de documents .txt, .docx et .pdf, ou d'un dossier entier du disque.",
+    "Export en PDF (avec ou sans carreaux), Word, Markdown et .txt.",
+    "Sauvegarde automatique."
+   ]
+  },
+  {
+   "titre": "Assistant IA et confort d'écriture",
+   "contenu": "Des aides intégrées, sans quitter la page :",
+   "points": [
+    "Assistant IA (clé API Groq gratuite) : corriger, reformuler, résumer, créer des fiches ou des QCM.",
+    "Correction orthographique et autocorrection, en français ou en anglais.",
+    "Thèmes clair, sombre et AMOLED, interface en verre dépoli avec animations réglables.",
+    "Palette de commandes (Alt+Q ou Ctrl+Maj+P) et raccourcis personnalisables."
+   ]
+  }
+ ]
+}
