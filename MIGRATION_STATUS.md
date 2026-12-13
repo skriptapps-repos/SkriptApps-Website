@@ -25,4 +25,4 @@ Avant tout déploiement : `cargo generate-lockfile && cargo check`, corriger les
 - Aucun cache `revalidate` : chaque requête relit Supabase.
 - Les actions renvoient 303 (POST → redirection), `/auth/confirm` 307.
 - Le champ `Select` et les envois Storage lisent l'URL/clé Supabase via des attributs `data-*` rendus côté serveur (mêmes variables `NEXT_PUBLIC_*`).
-- Runtime Vercel Rust (`vercel_runtime`, `VercelLayer`, `vercel-rust@4.0.9`) et versions `axum`/`tower` : à confirmer.
+- Runtime Vercel Rust : `vercel_runtime` 1.1 (sans feature `axum`, inexistante) ; `api/handler.rs` convertit la requête Vercel vers Axum et inversement. Le chemin reçu après la réécriture `/(.*)` → `/api/handler` reste à confirmer au premier déploiement.

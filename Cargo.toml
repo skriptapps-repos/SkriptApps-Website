@@ -16,7 +16,7 @@ path = "api/handler.rs"
 
 [dependencies]
 axum = { version = "0.7", default-features = false, features = ["tokio", "http1", "query", "form", "json"] }
-vercel_runtime = { version = "1", features = ["axum"] }
+vercel_runtime = "1.1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 tower = { version = "0.4", features = ["util"] }
 maud = { version = "0.26", features = ["axum"] }
