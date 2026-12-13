@@ -133,15 +133,19 @@ pub async fn announcements_tab(ctx: &Ctx) -> Markup {
     let items = res.rows::<Value>();
     let now = now_ms();
     let levels = opts(&ANNOUNCE_LEVELS);
+    let audiences = opts(&ANNOUNCE_AUDIENCES);
     let units = opts(&BAN_UNITS.iter().copied().filter(|u| u.0 != "years").collect::<Vec<_>>());
     html! {
         section class="ac-card" {
             h2 { "Publier une annonce" }
-            p class="muted small" { "L’annonce s’affiche tout en haut du site pendant la durée choisie : verte (faible), jaune (modérée) ou rouge (grave, non masquable)." }
+            p class="muted small" { "L’annonce s’affiche tout en haut du site pendant la durée choisie : verte (faible), jaune (modérée), rouge (grave, non masquable) ou violette (annonce spéciale). Tu peux la réserver à un rôle précis : Administrateurs, Modérateurs, Bêta-testeurs, ou Tout le monde." }
             form action="/actions/create-announcement" method="post" class="ac-form" {
                 div class="ac-row-split" {
                     label class="ac-field" { span { "Titre (facultatif)" } input class="ac-input" name="title" maxlength="120" placeholder="Maintenance prévue"; }
                     div class="ac-field" { span { "Importance" } (select("level", &levels, "low", "Choisir…", false, "")) }
+                }
+                div class="ac-row-split" {
+                    div class="ac-field" { span { "Visible par" } (select("audience", &audiences, "all", "Choisir…", false, "")) }
                 }
                 label class="ac-field" { span { "Message" } textarea class="ac-input" name="message" minlength="3" maxlength="600" required style="min-height:80px" {} }
                 div class="ac-row-split" {
@@ -156,10 +160,12 @@ pub async fn announcements_tab(ctx: &Ctx) -> Markup {
             @if items.is_empty() { p class="muted" { "Aucune annonce." } } @else {
                 div class="ac-list" { @for a in &items {
                     @let lvl = jv(a, "level");
+                    @let aud = { let v = jv(a, "audience"); if v.is_empty() { "all".to_string() } else { v } };
                     @let active = ms(&jv(a, "starts_at")) <= now && ms(&jv(a, "ends_at")) > now;
                     article class="ac-item" {
                         div class="ac-meta" {
-                            (pill(match lvl.as_str() { "low" => "ok", "medium" => "warn", _ => "err" }, html! { (match lvl.as_str() { "low" => "Faible", "medium" => "Modérée", _ => "Grave" }) }))
+                            (pill(match lvl.as_str() { "low" => "ok", "medium" => "warn", "special" => "violet", _ => "err" }, html! { (match lvl.as_str() { "low" => "Faible", "medium" => "Modérée", "special" => "Spéciale", _ => "Grave" }) }))
+                            (pill("info", html! { (ANNOUNCE_AUDIENCES.iter().find(|x| x.0 == aud.as_str()).map(|x| x.1).unwrap_or("Tout le monde")) }))
                             (pill(if active { "ok" } else { "neutral" }, html! { (if active { "Affichée" } else { "Terminée" }) }))
                             span { "jusqu’au " (fmt_date_time(Some(&jv(a, "ends_at")))) }
                         }
@@ -172,6 +178,7 @@ pub async fn announcements_tab(ctx: &Ctx) -> Markup {
                                 div class="ac-row-split" {
                                     label class="ac-field" { span { "Titre" } input class="ac-input" name="title" value=(jv(a, "title")) maxlength="120"; }
                                     div class="ac-field" { span { "Importance" } (select("level", &levels, &lvl, "Choisir…", false, "")) }
+                                    div class="ac-field" { span { "Visible par" } (select("audience", &audiences, &aud, "Choisir…", false, "")) }
                                     label class="ac-field" { span { "Fin de l’affichage" } input class="ac-input" type="datetime-local" name="ends_at" value=(to_input_date_time(&jv(a, "ends_at"))) required; }
                                 }
                                 label class="ac-field" { span { "Message" } textarea class="ac-input" name="message" minlength="3" maxlength="600" required style="min-height:80px" { (jv(a, "message")) } }

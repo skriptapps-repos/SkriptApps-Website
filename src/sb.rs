@@ -59,6 +59,7 @@ pub struct Announcement {
     #[serde(default)] pub title: String,
     #[serde(default)] pub message: String,
     #[serde(default)] pub level: String,
+    #[serde(default)] pub audience: String,
     #[serde(default)] pub starts_at: String,
     #[serde(default)] pub ends_at: String,
 }
@@ -76,8 +77,8 @@ pub struct StableChangelog {
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Locks {
-    pub ideas: bool, pub bugs: bool, pub help: bool, pub signup: bool, pub login: bool,
-    pub beta_dl: bool, pub old_dl: bool, pub all_dl: bool,
+    pub ideas: bool, pub bugs_stable: bool, pub bugs_beta: bool, pub help: bool, pub signup: bool, pub login: bool,
+    pub stable_dl: bool, pub beta_dl: bool, pub old_dl: bool, pub all_dl: bool,
 }
 
 pub struct SbResult {

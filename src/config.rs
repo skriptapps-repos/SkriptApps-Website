@@ -1,7 +1,7 @@
 //! Variables d'environnement (mêmes noms et même nettoyage que src/lib/supabase.ts et src/middleware.ts)
 use once_cell::sync::Lazy;
 
-pub const SITE_VERSION: &str = "3.0";
+pub const SITE_VERSION: &str = "3.1";
 pub const ACCESS_COOKIE: &str = "sb-access-token";
 pub const REFRESH_COOKIE: &str = "sb-refresh-token";
 

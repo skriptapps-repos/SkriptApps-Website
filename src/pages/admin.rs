@@ -14,7 +14,7 @@ use maud::{html, Markup};
 
 pub const ALL_TABS: [(&str, &str, &str); 10] = [
     ("members", "Membres & candidatures", "admin"), ("bans", "Bannissements", "admin"), ("announcements", "Annonces", "admin"),
-    ("settings", "Restrictions", "admin"), ("changelogs", "Changelogs", "admin"), ("news", "Actualités", "admin"),
+    ("settings", "Restrictions", "admin"), ("changelogs", "Versions et changelogs", "admin"), ("news", "Actualités", "admin"),
     ("bugs", "Bugs", "staff"), ("ideas", "Boîte à idées", "staff"), ("reports", "Signalements", "staff"), ("help", "Forum d’aide", "staff"),
 ];
 

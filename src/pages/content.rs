@@ -165,7 +165,7 @@ pub async fn changelogs(ctx: &Ctx) -> Response {
             }
             @if stable.is_empty() { p class="muted" { "Aucune version publiée pour l’instant." } } @else {
                 div class="ac-list" { @for (i, c) in stable.iter().enumerate() {
-                    @let locked = if i == 0 { locks.all_dl } else { locks.old_dl };
+                    @let locked = if i == 0 { locks.stable_dl } else { locks.old_dl };
                     article id=(format!("v{}", jv(c, "version"))) class="ac-item" {
                         div class="ac-meta" {
                             (pill(if i == 0 { "violet" } else { "neutral" }, html! { "v" (jv(c, "version")) }))
@@ -253,7 +253,7 @@ pub async fn bug(ctx: &Ctx, q: &Q) -> Response {
             (flash(opt(q, "ok").as_deref(), opt(q, "error").as_deref()))
             section class="ac-card" {
                 p class="muted small" { "Seules les versions publiées publiquement sont proposées." }
-                @if locks.bugs { p class="ac-warn" role="status" { "⛔ Les rapports de bug sont temporairement désactivés. Réessaie plus tard." } }
+                @if locks.bugs_stable { p class="ac-warn" role="status" { "⛔ Les rapports de bug sont temporairement désactivés. Réessaie plus tard." } }
                 @else { (bug_form("stable", &versions, profile.as_ref().and_then(|p| p.windows_version.as_deref()).unwrap_or(""), profile.as_ref().map(|p| &p.pc_config), profile.is_none())) }
             }
             @if profile.is_some() {

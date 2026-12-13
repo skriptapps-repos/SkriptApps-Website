@@ -159,7 +159,8 @@ pub const BAN_REASONS: [(&str, &str); 8] = [
     ("other", "Autre (description obligatoire)"),
 ];
 pub const BAN_UNITS: [(&str, &str); 5] = [("hours", "Heures"), ("days", "Jours"), ("weeks", "Semaines"), ("months", "Mois"), ("years", "Années")];
-pub const ANNOUNCE_LEVELS: [(&str, &str); 3] = [("low", "Faible (vert)"), ("medium", "Modéré (jaune)"), ("high", "Grave (rouge)")];
+pub const ANNOUNCE_LEVELS: [(&str, &str); 4] = [("low", "Faible (vert)"), ("medium", "Modéré (jaune)"), ("high", "Grave (rouge)"), ("special", "Annonce spéciale (violet)")];
+pub const ANNOUNCE_AUDIENCES: [(&str, &str); 4] = [("admin", "Administrateurs"), ("moderator", "Modérateurs"), ("beta", "Bêta-testeurs"), ("all", "Tout le monde")];
 pub fn report_target_label(t: &str) -> &'static str {
     match t { "profile" => "Profil", "username" => "Pseudo", "bio" => "Bio", "idea" => "Idée", "help_post" => "Sujet du forum", "help_comment" => "Commentaire du forum", _ => "" }
 }

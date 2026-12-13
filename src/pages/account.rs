@@ -272,7 +272,7 @@ pub async fn beta(ctx: &Ctx, q: &Q) -> Response {
             section class="ac-card" id="beta-bugs" {
                 h2 { "Signaler un bug de la bêta" }
                 p class="muted small" { "Seules les versions bêta publiées sont proposées." }
-                @if locks.bugs { p class="ac-warn" role="status" { "⛔ Les rapports de bug sont temporairement désactivés." } }
+                @if locks.bugs_beta { p class="ac-warn" role="status" { "⛔ Les rapports de bug de la bêta sont temporairement désactivés." } }
                 @else { (bug_form("beta", &versions, profile.windows_version.as_deref().unwrap_or(""), Some(&profile.pc_config), false)) }
             }
             @if profile.role == "beta" {

@@ -138,7 +138,7 @@ async fn topbar(ctx: &Ctx, path: &str) -> Markup {
     let mut actions: Vec<NavAction> = vec![];
     if is_staff { actions.push(NavAction { href: "/admin".into(), label: admin_label.into(), kind: "admin", locked: false }); }
     actions.push(if profile.is_some() { NavAction { href: "/dashboard".into(), label: "Profil".into(), kind: "plain", locked: false } } else { NavAction { href: "/login".into(), label: "Connexion".into(), kind: "plain", locked: false } });
-    actions.push(NavAction { href: format!("/{}/download", first.slug), label: dl_label.clone(), kind: "primary", locked: locks.all_dl });
+    actions.push(NavAction { href: format!("/{}/download", first.slug), label: dl_label.clone(), kind: "primary", locked: locks.stable_dl });
     html! {
         header class="topbar" {
             a href="/" class="brand site-brand" {
@@ -150,7 +150,7 @@ async fn topbar(ctx: &Ctx, path: &str) -> Markup {
             div class="nav-actions" {
                 @if is_staff { a href="/admin" class="top-btn admin-flow" { (admin_label) } }
                 @if profile.is_some() { a href="/dashboard" class="top-btn" { "Profil" } } @else { a href="/login" class="top-btn" { "Connexion" } }
-                @if locks.all_dl {
+                @if locks.stable_dl {
                     span class="top-btn ai-top-btn is-locked" aria-disabled="true" title="Temporairement indisponible" { (dl_label) }
                 } @else {
                     a class="top-btn ai-top-btn" href=(format!("/{}/download", first.slug)) { (dl_label) }
@@ -166,7 +166,7 @@ fn announcement_bar(list: &[crate::sb::Announcement]) -> Markup {
     html! {
         div class="ann-stack" role="region" aria-label="Annonces importantes" data-ann {
             @for a in list {
-                @let icon = match a.level.as_str() { "high" => "🚨", "medium" => "⚠️", _ => "ℹ️" };
+                @let icon = match a.level.as_str() { "high" => "🚨", "medium" => "⚠️", "special" => "📣", _ => "ℹ️" };
                 div class=(format!("ann ann-{}", a.level)) role=(if a.level == "high" { "alert" } else { "status" }) data-ann-id=(a.id) data-ann-level=(a.level) {
                     span class="ann-icon" aria-hidden="true" { (icon) }
                     div class="ann-text" {
@@ -214,7 +214,7 @@ pub async fn render(ctx: &Ctx, page: Page) -> Response {
     let first = get_all_logiciels()[0];
     let profile = get_current_profile(ctx).await;
     let banned = is_banned(profile.as_ref());
-    let announcements = get_active_announcements(ctx).await;
+    let announcements = get_active_announcements(ctx, profile.as_ref().map(|p| p.role.as_str())).await;
     let title = match &page.title { Some(t) => format!("{t} | Skript Draft"), None => DEFAULT_TITLE.to_string() };
     let desc = page.description.clone().unwrap_or_else(|| DEFAULT_DESC.to_string());
     let top = if banned { html! {} } else { topbar(ctx, &path).await };
@@ -226,6 +226,7 @@ pub async fn render(ctx: &Ctx, page: Page) -> Response {
                 meta name="viewport" content="width=device-width, initial-scale=1";
                 title { (title) }
                 meta name="description" content=(desc);
+				link rel="icon" href="/icon.svg" type="image/svg+xml";
                 link rel="preconnect" href="https://fonts.googleapis.com";
                 link rel="preconnect" href="https://fonts.gstatic.com" crossorigin;
                 link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap";

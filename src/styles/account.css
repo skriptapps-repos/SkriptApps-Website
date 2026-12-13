@@ -144,13 +144,15 @@ button.rb-tab { border: 0; background: transparent; font: inherit; color: inheri
 }
 
 /* ---------- menus de sélection personnalisés ---------- */
-.ac-select { position: relative; width: 100%; }
+.ac-select { position: relative; width: 100%; min-width: 0; }
 .ac-select-btn {
   width: 100%; display: flex; align-items: center; justify-content: space-between; gap: .5rem; text-align: left;
   padding: .6rem .75rem; border-radius: 10px; font: inherit; color: inherit; cursor: pointer;
   border: 1px solid color-mix(in srgb, currentColor 22%, transparent); background: color-mix(in srgb, currentColor 5%, transparent);
 }
 .ac-select-btn:focus-visible { outline: 2px solid #7c3aed; outline-offset: 1px; }
+.ac-select-btn { min-width: 0; }
+.ac-select-btn > span:first-child { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* choix trop long : "..." sur une seule ligne, pas de décalage */
 .ac-select-btn .ph { opacity: .6; }
 .ac-select-btn svg { flex: none; transition: transform .2s; }
 .ac-select.open .ac-select-btn svg { transform: rotate(180deg); }
@@ -447,6 +449,7 @@ fieldset.ac-pc { min-inline-size: 0; box-sizing: border-box; }
 .ann-low { color: #fff; background: #15803d; }
 .ann-medium { color: #1f1300; background: #fbbf24; }
 .ann-high { color: #fff; background: #b91c1c; }
+.ann-special { color: #fff; background: #7c3aed; }
 @media (prefers-reduced-motion: reduce) { .ac-modal, .ac-modal-backdrop { animation-duration: .01ms !important; } }
 
 /* ---------- fenêtre d'avertissement : texte long ---------- */

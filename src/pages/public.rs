@@ -105,7 +105,7 @@ pub async fn home(ctx: &Ctx) -> Response {
                 p class="lead" { (hero.slogan) }
                 p class="sub" { (hero.description) }
                 div class="row" {
-                    (dl_link(&format!("/{}/download", hero.slug), locks.all_dl, "top-btn lg ai-top-btn", true, html! { "Télécharger pour Windows" }))
+                    (dl_link(&format!("/{}/download", hero.slug), locks.stable_dl, "top-btn lg ai-top-btn", true, html! { "Télécharger pour Windows" }))
                     a href=(format!("/{}", hero.slug)) class="top-btn lg" { "Découvrir le logiciel" }
                 }
                 (unsigned_note(false))
@@ -124,7 +124,7 @@ pub async fn home(ctx: &Ctx) -> Response {
                         div class="file-btns" {
                             a class="btn" href=(format!("/{}", app.slug)) { "Présentation" }
                             a class="btn" href=(format!("/{}/changelogs", app.slug)) { "Nouveautés" }
-                            (dl_link(&format!("/{}/download", app.slug), locks.all_dl, "btn btn-primary", true, html! { "Télécharger" }))
+                            (dl_link(&format!("/{}/download", app.slug), locks.stable_dl, "btn btn-primary", true, html! { "Télécharger" }))
                         }
                         (unsigned_note(false))
                     }
@@ -193,7 +193,7 @@ pub async fn latest(ctx: &Ctx, slug: &str) -> Response {
             p class="lead" { (describe_version(v)) }
             div class="stats" { @for s in &v.sections { span class=(format!("stat cat-{}", s.kind)) { (s.items.len()) " " (s.label.to_lowercase()) } } }
             div class="file-btns" {
-                (dl_link(&format!("/{slug}/download"), locks.all_dl, "top-btn ai-top-btn", true, html! { "Télécharger la " (v.version) }))
+                (dl_link(&format!("/{slug}/download"), locks.stable_dl, "top-btn ai-top-btn", true, html! { "Télécharger la " (v.version) }))
                 a class="btn" href=(format!("/{slug}/changelogs")) { "Voir tout l’historique" }
             }
             (unsigned_note(false))
@@ -221,12 +221,12 @@ pub async fn download(ctx: &Ctx, slug: &str) -> Response {
             article class="cl-entry os" {
                 div { h3 { "Windows" } span class="muted small" { (app.architecture) } }
                 div class="file-btns" {
-                    (dl_link(&v.setup.url, locks.all_dl, "btn btn-primary", false, html! { "Installateur" }))
-                    @if let Some(p) = &v.portable { (dl_link(&p.url, locks.all_dl, "btn", false, html! { "Version portable" })) }
+                    (dl_link(&v.setup.url, locks.stable_dl, "btn btn-primary", false, html! { "Installateur" }))
+                    @if let Some(p) = &v.portable { (dl_link(&p.url, locks.stable_dl, "btn", false, html! { "Version portable" })) }
                 }
             }
         }
-        @if locks.all_dl { p class="ac-warn" role="status" { "⛔ Les téléchargements sont temporairement désactivés." } }
+        @if locks.stable_dl { p class="ac-warn" role="status" { "⛔ Les téléchargements sont temporairement désactivés." } }
         (unsigned_note(true))
         p class="muted small" { "Une autre version ? Consulte les " a class="link-btn" href=(format!("/{}/archives", app.slug)) { "anciennes versions" } "." }
     };
@@ -240,7 +240,7 @@ pub async fn archives(ctx: &Ctx, slug: &str) -> Response {
         (unsigned_note(true))
         div class="stack" {
             @for (i, v) in app.versions.iter().enumerate() {
-                @let locked = if i == 0 { locks.all_dl } else { locks.old_dl };
+                @let locked = if i == 0 { locks.stable_dl } else { locks.old_dl };
                 article id=(format!("v{}", v.version)) style=(style_i(i)) class=(format!("cl-entry{}", if i == 0 { " current" } else { "" })) {
                     div class="ar-top" {
                         strong class="ar-title" { "Version " (v.version) }
@@ -263,6 +263,6 @@ pub async fn archives(ctx: &Ctx, slug: &str) -> Response {
 pub async fn app_changelogs(ctx: &Ctx, slug: &str) -> Response {
     let Some(app) = get_app_live(ctx, slug).await else { return not_found(ctx).await };
     let locks = get_locks(ctx).await;
-    let inner = changelog_list(slug, &app, locks.all_dl, locks.old_dl);
+    let inner = changelog_list(slug, &app, locks.stable_dl, locks.old_dl);
     app_shell(ctx, slug, Some("Changelogs".into()), None, inner, &app).await
 }
