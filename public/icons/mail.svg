@@ -1,0 +1,29 @@
+<svg xmlns="http://w3.org" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="mail-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0369a1" />
+      <stop offset="55%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#93c5fd" />
+    </linearGradient>
+    <linearGradient id="glass-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0" />
+    </linearGradient>
+    <filter id="soft-shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#1e3a8a" flood-opacity="0.28" />
+    </filter>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#mail-bg)" />
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#glass-sheen)" />
+  <rect x="26" y="26" width="460" height="460" rx="110" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="4" />
+  <g filter="url(#soft-shadow)">
+    <rect x="108" y="144" width="276" height="212" rx="32" fill="#ffffff" />
+    <polyline points="124,164 246,256 368,164" fill="none" stroke="#3b82f6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="128" y1="334" x2="196" y2="266" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="6" stroke-linecap="round" />
+    <line x1="364" y1="334" x2="296" y2="266" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="6" stroke-linecap="round" />
+  </g>
+  <g transform="translate(342, 332)" filter="url(#soft-shadow)">
+    <circle cx="0" cy="0" r="52" fill="#0c4a6e" stroke="#ffffff" stroke-width="6" />
+    <polygon points="-22,4 22,-18 8,22 -2,10" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
+  </g>
+</svg>

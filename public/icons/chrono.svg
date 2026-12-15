@@ -1,0 +1,34 @@
+<svg xmlns="http://w3.org" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="chrono-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d4ed8" />
+      <stop offset="55%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#60a5fa" />
+    </linearGradient>
+    <linearGradient id="glass-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0" />
+    </linearGradient>
+    <filter id="soft-shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#1e3a8a" flood-opacity="0.28" />
+    </filter>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#chrono-bg)" />
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#glass-sheen)" />
+  <rect x="26" y="26" width="460" height="460" rx="110" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="4" />
+  <g filter="url(#soft-shadow)">
+    <rect x="118" y="122" width="256" height="264" rx="34" fill="#ffffff" />
+    <path d="M 118 156 A 34 34 0 0 1 152 122 H 340 A 34 34 0 0 1 374 156 V 184 H 118 Z" fill="#2563eb" fill-opacity="0.85" />
+    <circle cx="176" cy="226" r="10" fill="#94a3b8" fill-opacity="0.5" />
+    <circle cx="222" cy="226" r="10" fill="#94a3b8" fill-opacity="0.5" />
+    <circle cx="268" cy="226" r="10" fill="#2563eb" />
+    <circle cx="314" cy="226" r="10" fill="#94a3b8" fill-opacity="0.5" />
+    <circle cx="176" cy="276" r="10" fill="#94a3b8" fill-opacity="0.5" />
+    <circle cx="222" cy="276" r="10" fill="#94a3b8" fill-opacity="0.5" />
+    <circle cx="268" cy="276" r="10" fill="#94a3b8" fill-opacity="0.5" />
+  </g>
+  <g transform="translate(338, 332)" filter="url(#soft-shadow)">
+    <circle cx="0" cy="0" r="52" fill="#172554" stroke="#ffffff" stroke-width="6" />
+    <polyline points="0,-24 0,0 18,12" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>

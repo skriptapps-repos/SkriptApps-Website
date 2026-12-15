@@ -1,0 +1,31 @@
+<svg xmlns="http://w3.org" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="deck-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d97706" />
+      <stop offset="55%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#fbbf24" />
+    </linearGradient>
+    <linearGradient id="glass-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0" />
+    </linearGradient>
+    <filter id="soft-shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#78350f" flood-opacity="0.28" />
+    </filter>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#deck-bg)" />
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#glass-sheen)" />
+  <rect x="26" y="26" width="460" height="460" rx="110" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="4" />
+  <rect x="148" y="114" width="220" height="260" rx="30" fill="#ffffff" fill-opacity="0.5" transform="rotate(8 258 244)" />
+  <g filter="url(#soft-shadow)">
+    <rect x="122" y="122" width="228" height="268" rx="32" fill="#ffffff" />
+    <line x1="152" y1="224" x2="320" y2="224" stroke="#f59e0b" stroke-opacity="0.4" stroke-width="5" stroke-dasharray="10 8" />
+    <rect x="176" y="168" width="120" height="20" rx="10" fill="#d97706" fill-opacity="0.85" />
+    <rect x="164" y="262" width="144" height="14" rx="7" fill="#94a3b8" fill-opacity="0.55" />
+    <rect x="184" y="294" width="104" height="14" rx="7" fill="#94a3b8" fill-opacity="0.55" />
+  </g>
+  <g transform="translate(338, 332)" filter="url(#soft-shadow)">
+    <circle cx="0" cy="0" r="52" fill="#451a03" stroke="#ffffff" stroke-width="6" />
+    <polygon points="4,-26 -18,4 0,4 -6,26 18,-4 0,-4" fill="#fbbf24" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" />
+  </g>
+</svg>
