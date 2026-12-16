@@ -1,4 +1,5 @@
 //! Pages publiques : / (Skript Apps), /apps, /[slug] (présentation d'une application) et /[slug]/latest, /download, /changelogs, /archives
+use crate::announcements::{get_active_warnings, warnings_block};
 use crate::app_data::{get_all_apps_live, get_app_live, LiveApp};
 use crate::ctx::Ctx;
 use crate::data::{apps_of, describe_version, pl, Logiciel, Section, CATEGORIES};
@@ -198,11 +199,13 @@ pub async fn home(ctx: &Ctx) -> Response {
     let note_rest = if others == 0 { "Toutes les applications de la suite sont disponibles.".to_string() }
         else if nb_rel == 0 { format!("Les {total} applications sont en projet : leurs pages présentent ce qui est prévu, sans engagement de date, et le contenu peut évoluer d’ici leur sortie officielle. Les avantages ci-dessous décrivent la suite complète une fois développée.{beta_txt}") }
         else { format!("Les {others} {} {} en projet : leurs pages présentent ce qui est prévu, sans engagement de date, et le contenu peut évoluer d’ici leur sortie officielle. Les avantages ci-dessous décrivent la suite complète une fois développée.{beta_txt}", pl(others, "autre application", "autres applications"), pl(others, "est", "sont")) };
+    let site_warnings = get_active_warnings(ctx, "site").await;
     let hero = released.first().copied();
     let hero_locked = hero.map(|h| dls.iter().find(|x| x.0 == h.slug).map(|x| x.1).unwrap_or(false)).unwrap_or(false);
     let shot = hero.and_then(|h| shots_for(h, "presentation").into_iter().next());
     let body = html! {
         div class="page-in" {
+            (warnings_block(&site_warnings))
             section class="panel hero suite-hero" {
                 (logo("hero-logo", None))
                 span class="badge soon-badge" { "Suite en construction · " (nb_rel) " " (pl(nb_rel, "application disponible", "applications disponibles")) " sur " (total) }
@@ -331,6 +334,12 @@ async fn app_shell(ctx: &Ctx, slug: &str, title: Option<String>, desc: Option<St
                     }
                 }
             }
+            @if app.slug == "skript-quickdrop" && app.version == "1.1.0" {
+                aside class="warn-box warn-medium" role="note" style="margin-top:16px" {
+                    span class="warn-ico" aria-hidden="true" { "\u{26A0}\u{FE0F}" }
+                    div { p style="margin:0" { "Suite à un problème technique, la version 1.0.0 de Skript QuickDrop n’a pas été publiée : la première version accessible de l’application est donc la version 1.1.0." } }
+                }
+            }
             div class="page-in" { (inner) }
         }
     };
@@ -368,7 +377,9 @@ pub async fn presentation(ctx: &Ctx, slug: &str) -> Response {
     let siblings: Vec<&Logiciel> = apps_of(&app.categorie).into_iter().filter(|a| a.slug != app.slug).collect();
     let others_rel = get_all_apps_live(ctx).await.iter().filter(|a| a.released() && a.slug != app.slug).count();
     let cfg = crate::app_data::get_app_config(ctx, &app).await;
+    let warns = get_active_warnings(ctx, slug).await;
     let inner = html! {
+        (warnings_block(&warns))
         @if !app.released() {
             aside class="panel soon-note" role="note" {
                 span class="soon-ico" aria-hidden="true" { "🚧" }
@@ -415,7 +426,9 @@ pub async fn latest(ctx: &Ctx, slug: &str) -> Response {
     let locks = get_app_locks(ctx, slug).await;
     let shots = shots_for(&app, "derniere_version");
     let cfg = crate::app_data::get_app_config(ctx, &app).await;
+    let warns = get_active_warnings(ctx, slug).await;
     let inner = html! {
+        (warnings_block(&warns))
         section class="panel latest-head" {
             span class="badge current-ver" { "Dernière version" }
             h2 { (v.titre) }
@@ -506,3 +519,4 @@ pub async fn app_changelogs(ctx: &Ctx, slug: &str) -> Response {
     let inner = changelog_list(slug, &app, locks.dl_stable, locks.dl_old);
     app_shell(ctx, slug, Some("Changelogs".into()), None, inner, &app).await
 }
+

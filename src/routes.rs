@@ -186,6 +186,9 @@ pub fn router() -> Router {
         .route("/actions/create-announcement", post(a1::create_announcement))
         .route("/actions/update-announcement", post(a1::update_announcement))
         .route("/actions/delete-announcement", post(a1::delete_announcement))
+        .route("/actions/create-warning", post(a1::create_warning))
+        .route("/actions/update-warning", post(a1::update_warning))
+        .route("/actions/delete-warning", post(a1::delete_warning))
         .route("/actions/toggle-news-heart", post(a2::toggle_news_heart))
         .route("/actions/vote-feature", post(a2::vote_feature))
         .route("/actions/send-friend-request", post(a2::send_friend_request))
@@ -210,3 +213,4 @@ pub fn router() -> Router {
         .fallback(fallback)
         .layer(from_fn(session_layer))
 }
+

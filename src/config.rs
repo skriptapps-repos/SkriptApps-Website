@@ -1,7 +1,7 @@
 //! Variables d'environnement (mêmes noms et même nettoyage que src/lib/supabase.ts et src/middleware.ts)
 use once_cell::sync::Lazy;
 
-pub const SITE_VERSION: &str = "4.2";
+pub const SITE_VERSION: &str = "4.3";
 pub const ACCESS_COOKIE: &str = "sb-access-token";
 pub const REFRESH_COOKIE: &str = "sb-refresh-token";
 
@@ -46,3 +46,4 @@ pub fn site_url() -> String {
         None => "http://localhost:3000".to_string(),
     }
 }
+

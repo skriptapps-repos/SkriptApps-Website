@@ -475,3 +475,4 @@
       .catch(function () { p.textContent = "Erreur réseau. Réessaie."; });
   });
 })();
+

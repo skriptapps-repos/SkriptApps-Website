@@ -249,3 +249,4 @@ async fn load_profile(ctx: &Ctx) -> Option<Profile> {
     if let Some(p) = created.first::<Profile>() { return Some(p); }
     read().await
 }
+

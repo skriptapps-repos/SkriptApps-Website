@@ -1,4 +1,4 @@
-# Skript Apps 4.2 — état de la migration Next.js 2.9 → Rust (Axum / Vercel)
+# Skript Apps 4.3 — état de la migration Next.js 2.9 → Rust (Axum / Vercel)
 
 **Tout le périmètre de `export_website.txt` est écrit en Rust, mais RIEN n'a été compilé** (aucun toolchain Rust ni réseau lors de la génération).
 Avant tout déploiement : `cargo generate-lockfile && cargo check`, corriger les erreurs de compilation éventuelles (probables : écrit sans compilateur), puis comparer le rendu avec la prod 2.9.
@@ -34,7 +34,7 @@ Avant tout déploiement : `cargo generate-lockfile && cargo check`, corriger les
 - Nouveau menu « Applications » (méga-menu par catégorie sur bureau, liste dépliable sur mobile).
 - Rapports de bug, idées et changelogs sont **liés à une application** (colonne `app`), avec filtres par application (site et panel admin).
 - Panel admin → Restrictions : restrictions de toute la suite **+ 7 restrictions par application** (clés `app:<slug>:<restriction>` dans `site_settings`).
-- **Migrations à exécuter dans l'ordre : `migration-12.sql`, `migration-13.sql`, `migration-14.sql` puis `migration-15.sql`.**
+- **Migrations à exécuter dans l'ordre : `migration-12.sql`, `migration-13.sql`, `migration-14.sql` puis `migration-15.sql` puis `migration-16.sql` (4.3).**
 - Toujours **non compilé** : lancer `cargo generate-lockfile && cargo check` avant de déployer.
 
 ## Version 4.1
@@ -53,3 +53,12 @@ Avant tout déploiement : `cargo generate-lockfile && cargo check`, corriger les
 - Versions : liens **Windows / macOS / Linux** (setup + portable, 6 maximum). Les deux liens Windows sont obligatoires pour publier ; les systèmes compatibles affichés se déduisent des liens de la dernière version. **Migration 15 requise.**
 - **Configuration recommandée** par application (bas de la page de présentation, pages « Dernière version » et « Télécharger »). Valeurs par défaut dans `data/apps.json` (clé `config`), modifiables élément par élément dans Admin > Versions et changelogs (table `app_configs`).
 - Corrigé : texte des boutons grisés non centré ; animation de fermeture du menu Applications ; animation du formulaire « Signaler » (idées, aide, profils) ; « Applications non signées ».
+
+
+## Version 4.3
+- **Avertissements** : nouvel onglet Admin > Avertissements (table `site_warnings`, **migration 16 requise**). Cible au choix (site entier ou une application), titre, description, couleur (jaune modéré / rouge grave / violet spécial), durée définie (ou sans limite), modification et suppression. Affichage : page de présentation + « Dernière version » de l'application, ou page d'accueil pour le site entier.
+- **Skript QuickDrop** : message sur ses pages tant que la dernière version publiée est la 1.1.0 (la 1.0.0 n'a jamais été publiée) ; masqué dès qu'une autre version est la plus récente.
+- **Configuration recommandée** : marges intérieures ajoutées dans la carte (texte plus aéré).
+- **Skript Draft** : ajout des versions 1.4.0 (6 déc. 2026) et 1.4.1 (16 déc. 2026) avec leurs notes de version complètes ; `data/changelog.json` est régénéré depuis `changelog.js` (date de la 1.0.0 : 1er nov. 2026).
+- **Liens de téléchargement** de toutes les versions (Seyes 1.0.0/1.1.0, Skript 1.2.0/1.2.1, Skript Draft 1.3.0 à 1.4.1) vers le dépôt `skriptapps-repos/SkriptDraft-Releases` (`RELEASES_REPO` dans `src/data.rs`).
+- Toujours **non compilé** : lancer `cargo generate-lockfile && cargo check` avant de déployer.

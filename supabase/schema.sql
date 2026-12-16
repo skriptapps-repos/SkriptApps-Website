@@ -288,3 +288,4 @@ grant select, insert, delete on public.feature_votes to authenticated;
 --   update public.profiles set role = 'admin', badge_title = 'Fondateur' where email = 'ton@email.fr';
 
 
+

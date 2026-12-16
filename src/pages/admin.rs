@@ -12,8 +12,8 @@ use crate::users::get_rarity;
 use axum::response::Response;
 use maud::{html, Markup};
 
-pub const ALL_TABS: [(&str, &str, &str); 10] = [
-    ("members", "Membres & candidatures", "admin"), ("bans", "Bannissements", "admin"), ("announcements", "Annonces", "admin"),
+pub const ALL_TABS: [(&str, &str, &str); 11] = [
+    ("members", "Membres & candidatures", "admin"), ("bans", "Bannissements", "admin"), ("announcements", "Annonces", "admin"), ("warnings", "Avertissements", "admin"),
     ("settings", "Restrictions", "admin"), ("changelogs", "Versions et changelogs", "admin"), ("news", "Actualités", "admin"),
     ("bugs", "Bugs", "staff"), ("ideas", "Boîte à idées", "staff"), ("reports", "Signalements", "staff"), ("help", "Forum d’aide", "staff"),
 ];
@@ -38,6 +38,7 @@ pub async fn admin(ctx: &Ctx, q: &Q) -> Response {
         "members" => members_tab(ctx, &me, &first(q, "q"), &first(q, "role"), &first(q, "user")).await,
         "bans" => super::admin2::bans_tab(ctx).await,
         "announcements" => super::admin2::announcements_tab(ctx).await,
+        "warnings" => super::admin2::warnings_tab(ctx).await,
         "settings" => super::admin2::settings_tab(ctx).await,
         "changelogs" => changelogs_tab(ctx, &app_f).await,
         "news" => super::admin2::news_tab(ctx).await,
@@ -320,3 +321,4 @@ async fn config_card(ctx: &Ctx, app_f: &str) -> Markup {
         }
     }
 }
+

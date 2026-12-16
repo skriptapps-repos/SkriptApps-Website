@@ -45,3 +45,4 @@ pub fn get_app_shots(slug: &str, kind: &str) -> Vec<Shot> {
     if slug.is_empty() || slug.contains('/') || slug.contains("..") { return vec![]; }
     list(&format!("{slug}/{kind}"), &format!("/screenshots/{slug}/{kind}"))
 }
+

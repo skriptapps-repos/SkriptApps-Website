@@ -45,3 +45,4 @@ pub async fn send_batch_email(recipients: &[String], subject: &str, html: &str) 
     }
     Batch { ok: true, sent, error: None }
 }
+

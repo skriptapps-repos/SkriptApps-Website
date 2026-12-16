@@ -760,3 +760,57 @@ pub async fn delete_announcement(Extension(ctx): Extension<Ctx>, Form(fd): Form<
     if !res.ok { return go("/admin?tab=announcements", "error", &format!("Suppression impossible : {}", rerr(&res))); }
     go("/admin?tab=announcements", "ok", "Annonce supprimée.")
 }
+
+
+// ---------------------------------------------------------------- Avertissements (site 4.3)
+const WARN_LEVELS: [&str; 3] = ["medium", "high", "special"];
+
+fn warn_scope_ok(scope: &str) -> bool { scope == "site" || crate::data::get_logiciel_by_slug(scope).is_some() }
+
+pub async fn create_warning(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> Response {
+    let admin = req!(require_admin(&ctx));
+    let scope = s(&fd, "scope", 60);
+    let title = s(&fd, "title", 120);
+    let description = s(&fd, "description", 1000);
+    let level = one_of(&WARN_LEVELS, &s(&fd, "level", 10));
+    let amt_s = s(&fd, "amount", 6);
+    let amount = (if amt_s.is_empty() { 0.0 } else { amt_s.parse::<f64>().unwrap_or(f64::NAN) }).floor();
+    let unit = s(&fd, "unit", 10);
+    let back = "/admin?tab=warnings";
+    if !warn_scope_ok(&scope) { return go(back, "error", "Choisis le site ou une application."); }
+    if jlen(&title) < 2 { return go(back, "error", "Écris le titre de l’avertissement."); }
+    let Some(level) = level else { return go(back, "error", "Choisis une couleur.") };
+    let now = Utc::now();
+    let end = if unit == "forever" { now + Duration::days(36500) } else {
+        if !amount.is_finite() || amount < 1.0 || amount > 1000.0 { return go(back, "error", "Durée invalide (1 à 1000)."); }
+        let a = amount as i64;
+        match unit.as_str() { "hours" => now + Duration::hours(a), "days" => now + Duration::days(a), "weeks" => now + Duration::days(7 * a), "months" => add_calendar(now, a), _ => return go(back, "error", "Unité de durée invalide.") }
+    };
+    let res = rest(&ctx, "/site_warnings", Opts { method: Some("POST"), body: Some(json!({ "scope": scope, "title": title, "description": description, "level": level, "starts_at": iso(now), "ends_at": iso(end), "created_by": admin.id })), prefer: Some("return=minimal".into()), ..Default::default() }).await;
+    if !res.ok { return go(back, "error", &format!("Publication impossible : {}", rerr(&res))); }
+    go(back, "ok", "Avertissement publié.")
+}
+
+pub async fn update_warning(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> Response {
+    req!(require_admin(&ctx));
+    let id = s(&fd, "id", 50);
+    let scope = s(&fd, "scope", 60);
+    let title = s(&fd, "title", 120);
+    let description = s(&fd, "description", 1000);
+    let level = one_of(&WARN_LEVELS, &s(&fd, "level", 10));
+    let ends_at = crate::format::paris_local_to_iso(&s(&fd, "ends_at", 40));
+    let back = "/admin?tab=warnings";
+    let (true, true, true, Some(level), Some(ends_at)) = (is_uuid(&id), warn_scope_ok(&scope), jlen(&title) >= 2, level, ends_at) else { return go(back, "error", "Titre, cible, couleur et date de fin sont obligatoires.") };
+    let res = rest(&ctx, &format!("/site_warnings?id=eq.{id}"), Opts { method: Some("PATCH"), body: Some(json!({ "scope": scope, "title": title, "description": description, "level": level, "ends_at": ends_at })), prefer: Some("return=minimal".into()), ..Default::default() }).await;
+    if !res.ok { return go(back, "error", &format!("Modification impossible : {}", rerr(&res))); }
+    go(back, "ok", "Avertissement modifié.")
+}
+
+pub async fn delete_warning(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> Response {
+    req!(require_admin(&ctx));
+    let id = s(&fd, "id", 50);
+    if !is_uuid(&id) { return go("/admin?tab=warnings", "error", "Requête invalide."); }
+    let res = rest(&ctx, &format!("/site_warnings?id=eq.{id}"), Opts { method: Some("DELETE"), prefer: Some("return=minimal".into()), ..Default::default() }).await;
+    if !res.ok { return go("/admin?tab=warnings", "error", &format!("Suppression impossible : {}", rerr(&res))); }
+    go("/admin?tab=warnings", "ok", "Avertissement supprimé.")
+}

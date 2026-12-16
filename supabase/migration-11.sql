@@ -7,5 +7,3 @@ insert into public.site_settings (key) values ('lock_help') on conflict (key) do
 drop policy if exists "help_posts_insert" on public.help_posts;
 create policy "help_posts_insert" on public.help_posts for insert
   with check (user_id = auth.uid() and not public.is_banned() and not public.is_locked('lock_help'));
-
-

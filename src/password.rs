@@ -23,3 +23,4 @@ pub fn validate_password(p: &str) -> Option<String> {
     let missing: Vec<String> = PASSWORD_RULES.iter().filter(|(id, _)| !test(id, p)).map(|(_, l)| l.to_lowercase()).collect();
     if missing.is_empty() { None } else { Some(format!("Mot de passe trop faible. Il manque : {}.", missing.join(", "))) }
 }
+

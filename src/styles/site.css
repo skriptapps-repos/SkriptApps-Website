@@ -432,12 +432,25 @@ details[data-anim-details] > summary { transition: color 0.2s ease; }
 span.btn, span.top-btn, span.chip { display: inline-flex; align-items: center; justify-content: center; line-height: 1.2; box-sizing: border-box; }
 
 /* configuration recommandée */
-.cfg-panel { margin-top: 18px; }
+.cfg-panel { margin-top: 18px; padding: 20px 24px; }
 .cfg-title { margin: 0 0 2px; }
 .cfg-sub { margin: 0 0 12px; }
 .cfg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.cfg-list li { display: grid; grid-template-columns: minmax(120px, 170px) 1fr; gap: 14px; padding: 9px 4px; border-top: 1px solid var(--line); line-height: 1.45; }
+.cfg-list li { display: grid; grid-template-columns: minmax(120px, 170px) 1fr; gap: 14px; padding: 10px 2px; border-top: 1px solid var(--line); line-height: 1.45; }
 .cfg-list li:first-child { border-top: 0; }
 .cfg-list li b { font-weight: 700; color: var(--text); }
 .cfg-list li span { color: var(--muted); }
 @media (max-width: 560px) { .cfg-list li { grid-template-columns: 1fr; gap: 2px; } }
+
+/* ---- avertissements (panel admin > Avertissements) : jaune = modéré, rouge = grave, violet = spécial ---- */
+.warn-stack { display: grid; gap: 12px; margin: 0 0 16px; }
+.warn-box { --w: #f59e0b; --w-text: #92400e; display: flex; align-items: flex-start; gap: 14px; padding: 16px 20px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--w) 55%, var(--line)); border-left: 5px solid var(--w); background: color-mix(in srgb, var(--w) 11%, var(--panel)); box-shadow: var(--shadow); }
+.warn-box.warn-high { --w: #dc2626; --w-text: #b91c1c; }
+.warn-box.warn-special { --w: #7c3aed; --w-text: #6d28d9; }
+.warn-ico { font-size: 24px; line-height: 1.2; }
+.warn-box strong { display: block; font-size: 15px; color: var(--w-text); }
+.warn-box p { margin: 4px 0 0; color: var(--text-2); white-space: pre-wrap; line-height: 1.5; }
+.warn-box small { display: block; margin-top: 6px; color: var(--muted); }
+html[data-mode='dark'] .warn-box, html[data-mode='amoled'] .warn-box { --w-text: #fcd34d; }
+html[data-mode='dark'] .warn-box.warn-high, html[data-mode='amoled'] .warn-box.warn-high { --w-text: #fca5a5; }
+html[data-mode='dark'] .warn-box.warn-special, html[data-mode='amoled'] .warn-box.warn-special { --w-text: #c4b5fd; }

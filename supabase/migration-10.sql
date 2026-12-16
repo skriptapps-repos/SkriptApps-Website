@@ -77,3 +77,4 @@ grant select on public.announcements to anon, authenticated;
 grant insert, update, delete on public.announcements to authenticated;
 
 
+

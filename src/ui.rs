@@ -340,3 +340,4 @@ pub async fn not_found(ctx: &Ctx) -> Response {
     };
     render(ctx, Page { title: None, description: None, status: StatusCode::NOT_FOUND, body }).await
 }
+

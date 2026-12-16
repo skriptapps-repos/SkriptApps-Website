@@ -43,3 +43,4 @@ pub fn pc_one_line(c: Option<&PcConfig>) -> String {
     let rows = describe_pc(c);
     if rows.is_empty() { "non renseignée".to_string() } else { rows.iter().map(|(l, v)| format!("{l} : {v}")).collect::<Vec<_>>().join(" | ") }
 }
+

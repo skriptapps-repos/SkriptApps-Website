@@ -73,3 +73,4 @@ pub async fn get_app_locks(ctx: &Ctx, slug: &str) -> AppLocks {
 
 /// Clés actuellement bloquées (pour pré-cocher les cases du panel admin)
 pub async fn blocked_keys(ctx: &Ctx) -> Vec<String> { lock_keys(ctx).await }
+

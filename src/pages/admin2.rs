@@ -238,6 +238,80 @@ pub async fn announcements_tab(ctx: &Ctx) -> Markup {
     }
 }
 
+// ---------------------------------------------------------------- Avertissements
+const WARN_LEVEL_OPTS: [(&str, &str); 3] = [("medium", "Jaune (modéré)"), ("high", "Rouge (grave)"), ("special", "Violet (spécial)")];
+
+fn warn_scope_opts() -> Opts {
+    let mut o: Opts = vec![("site".to_string(), "Site internet (page d’accueil)".to_string())];
+    o.extend(crate::data::get_all_logiciels().iter().map(|a| (a.slug.clone(), a.nom.clone())));
+    o
+}
+
+pub async fn warnings_tab(ctx: &Ctx) -> Markup {
+    let res = rest(ctx, "/site_warnings?select=*&order=created_at.desc&limit=100", Opts::default()).await;
+    let items = res.rows::<Value>();
+    let now = now_ms();
+    let levels = opts(&WARN_LEVEL_OPTS);
+    let scopes = warn_scope_opts();
+    let mut units = BAN_UNITS.iter().copied().filter(|u| u.0 != "years").collect::<Vec<_>>();
+    units.push(("forever", "Sans limite de durée"));
+    let units = opts(&units);
+    html! {
+        section class="ac-card" {
+            h2 { "Publier un avertissement" }
+            p class="muted small" { "L’avertissement s’affiche dans un encadré coloré : sur la page de présentation et la page « Dernière version » de l’application choisie, ou sur la page d’accueil s’il concerne le site entier. Exemples : application non signée, mise à jour reportée…" }
+            form action="/actions/create-warning" method="post" class="ac-form" {
+                div class="ac-row-split" {
+                    div class="ac-field" { span { "Concerne" } (select("scope", &scopes, "site", "Choisir…", false, "")) }
+                    div class="ac-field" { span { "Couleur" } (select("level", &levels, "medium", "Choisir…", false, "")) }
+                }
+                label class="ac-field" { span { "Titre" } input class="ac-input" name="title" minlength="2" maxlength="120" required placeholder="Application non signée"; }
+                label class="ac-field" { span { "Description" } textarea class="ac-input" name="description" maxlength="1000" style="min-height:80px" {} }
+                div class="ac-row-split" {
+                    label class="ac-field" { span { "Durée d’affichage" } input class="ac-input" type="number" name="amount" min="1" max="1000" value="1"; }
+                    div class="ac-field" { span { "Unité" } (select("unit", &units, "days", "Choisir…", false, "")) }
+                }
+                div { button type="submit" class="btn btn-primary" { "Publier l’avertissement" } }
+            }
+        }
+        section class="ac-card" {
+            h2 { "Avertissements (" (items.len()) ")" }
+            @if items.is_empty() { p class="muted" { "Aucun avertissement." } } @else {
+                div class="ac-list" { @for w in &items {
+                    @let lvl = jv(w, "level");
+                    @let scope = { let v = jv(w, "scope"); if v.is_empty() { "site".to_string() } else { v } };
+                    @let active = ms(&jv(w, "starts_at")) <= now && ms(&jv(w, "ends_at")) > now;
+                    article class="ac-item" {
+                        div class="ac-meta" {
+                            (pill(match lvl.as_str() { "medium" => "warn", "special" => "violet", _ => "err" }, html! { (match lvl.as_str() { "medium" => "Modéré", "special" => "Spécial", _ => "Grave" }) }))
+                            (pill("info", html! { (if scope == "site" { "Site internet".to_string() } else { app_name(&scope) }) }))
+                            (pill(if active { "ok" } else { "neutral" }, html! { (if active { "Affiché" } else { "Terminé" }) }))
+                            span { "jusqu’au " (fmt_date_time(Some(&jv(w, "ends_at")))) }
+                        }
+                        h4 { (jv(w, "title")) }
+                        @if let Some(d) = jo(w, "description") { p style="margin:0;white-space:pre-wrap" { (d) } }
+                        details class="ac-edit" {
+                            summary { "Modifier cet avertissement" }
+                            form action="/actions/update-warning" method="post" class="ac-form" style="margin-top:.6rem" {
+                                (hid("id", &jv(w, "id")))
+                                div class="ac-row-split" {
+                                    div class="ac-field" { span { "Concerne" } (select("scope", &scopes, &scope, "Choisir…", false, "")) }
+                                    div class="ac-field" { span { "Couleur" } (select("level", &levels, &lvl, "Choisir…", false, "")) }
+                                    label class="ac-field" { span { "Fin de l’affichage" } input class="ac-input" type="datetime-local" name="ends_at" value=(to_input_date_time(&jv(w, "ends_at"))) required; }
+                                }
+                                label class="ac-field" { span { "Titre" } input class="ac-input" name="title" value=(jv(w, "title")) minlength="2" maxlength="120" required; }
+                                label class="ac-field" { span { "Description" } textarea class="ac-input" name="description" maxlength="1000" style="min-height:80px" { (jv(w, "description")) } }
+                                div { button type="submit" class="btn btn-primary" { "Enregistrer les modifications" } }
+                            }
+                        }
+                        form action="/actions/delete-warning" method="post" { (hid("id", &jv(w, "id"))) button type="submit" class="btn ac-btn-danger" { "Supprimer" } }
+                    }
+                } }
+            }
+        }
+    }
+}
+
 // ---------------------------------------------------------------- Actualités
 pub async fn news_tab(ctx: &Ctx) -> Markup {
     let res = rest(ctx, "/news?order=published_at.desc&limit=100", Opts::default()).await;
@@ -481,3 +555,4 @@ pub async fn help_tab(ctx: &Ctx) -> Markup {
         }
     }
 }
+

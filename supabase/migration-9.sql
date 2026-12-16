@@ -44,3 +44,4 @@ $$;
 grant execute on function public.usernames(uuid[]), public.public_profile(text), public.public_profile_by_id(uuid) to anon, authenticated;
 
 
+

@@ -35,3 +35,4 @@ grant execute on function public.staff_emails(text, boolean) to anon, authentica
 -- ---------------------------------------------------------------------
 
 
+

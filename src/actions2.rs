@@ -257,3 +257,4 @@ pub async fn delete_reported_content(Extension(ctx): Extension<Ctx>, Form(fd): F
     patch(&ctx, format!("/reports?id=eq.{id}"), json!({ "status": "actioned", "handled_by": staff.id })).await;
     go("/admin?tab=reports", "ok", "Contenu supprimé et signalement traité.")
 }
+

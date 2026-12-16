@@ -491,3 +491,4 @@ grant update on public.feature_votes to authenticated;
 grant delete on public.feature_requests to authenticated;
 
 
+

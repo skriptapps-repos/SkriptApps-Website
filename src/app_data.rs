@@ -218,3 +218,4 @@ pub async fn get_app_config(ctx: &Ctx, base: &Logiciel) -> Vec<(&'static str, St
     let rows = fetch_config_overrides(ctx).await;
     effective_config(base, &rows).into_iter().filter(|x| !x.2.is_empty()).map(|x| (x.1, x.2)).collect()
 }
+

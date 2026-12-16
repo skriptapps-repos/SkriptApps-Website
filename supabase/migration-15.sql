@@ -31,3 +31,4 @@ create policy "app_configs lecture publique" on public.app_configs for select to
 drop policy if exists "app_configs admin ecriture" on public.app_configs;
 create policy "app_configs admin ecriture" on public.app_configs for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
+

@@ -9,3 +9,4 @@ create policy "bugs_delete_admin" on public.bug_reports for delete
 grant delete on public.bug_reports to authenticated;
 
 
+

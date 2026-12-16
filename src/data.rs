@@ -4,6 +4,8 @@ use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
 
 pub const REPO: &str = "https://github.com/Ridyx89/Skript-Draft";
+/// Dépôt GitHub des exécutables (releases) de toutes les versions
+pub const RELEASES_REPO: &str = "https://github.com/skriptapps-repos/SkriptDraft-Releases";
 pub const DB_APP_SLUG: &str = "skript-draft";
 
 #[derive(Clone, Debug, Deserialize)]
@@ -114,12 +116,14 @@ const KINDS: [(&str, &str); 3] = [("new", "Nouveautés"), ("changed", "Modificat
 
 fn edition(v: &str) -> (&'static str, &'static str, &'static str) {
     match v {
+        "1.4.1" => ("Skript Draft", "SkriptDraft", "skriptdraft-v1.4.1"),
+        "1.4.0" => ("Skript Draft", "SkriptDraft", "skriptdraft-v1.4.0"),
         "1.3.1" => ("Skript Draft", "SkriptDraft", "skriptdraft-v1.3.1"),
         "1.3.0" => ("Skript Draft", "SkriptDraft", "skriptdraft-v1.3.0"),
         "1.2.1" => ("Skript", "Skript", "skript-v1.2.1"),
         "1.2.0" => ("Skript", "Skript", "skript-v1.2.0"),
         "1.1.0" => ("Seyes", "Seyes", "seyes-v1.1.0"),
-        _ => ("Seyes", "Seyes", "seyes-1.0.0"),
+        _ => ("Seyes", "Seyes", "seyes-v1.0.0"),
     }
 }
 
@@ -160,14 +164,14 @@ fn sections_of(e: &RawEntry) -> Vec<Section> {
 fn build_versions() -> Vec<Version> {
     changelog().iter().map(|e| {
         let (nom, prefix, tag) = edition(&e.version);
-        let file = |t: &str| format!("{REPO}/releases/download/{tag}/{prefix}-{t}-{}.exe", e.version);
+        let file = |t: &str| format!("{RELEASES_REPO}/releases/download/{tag}/{prefix}-{t}-{}.exe", e.version);
         let mut p = e.date.split('-').map(|x| x.parse::<i64>().unwrap_or(0));
         let (y, m, d) = (p.next().unwrap_or(0), p.next().unwrap_or(1), p.next().unwrap_or(0));
         Version {
             version: e.version.clone(), nom: nom.into(),
             date: fmt_release_date(d as u32, m as u32, y as i32),
             titre: e.title.clone(), sections: sections_of(e),
-            release_url: Some(format!("{REPO}/releases/tag/{tag}")),
+            release_url: Some(format!("{RELEASES_REPO}/releases/tag/{tag}")),
             setup: FileRef { url: file("Setup"), nom: format!("{prefix}-Setup-{}.exe", e.version) },
             portable: Some(FileRef { url: file("Portable"), nom: format!("{prefix}-Portable-{}.exe", e.version) }),
             mac_setup: None, mac_portable: None, linux_setup: None, linux_portable: None,
@@ -205,3 +209,4 @@ pub fn pl<'a>(n: usize, one: &'a str, many: &'a str) -> &'a str { if n > 1 { man
 
 /// Portée d'une actualité ou d'un sujet d'aide : « general », « site » ou le slug d'une application
 pub fn valid_scope(s: &str) -> bool { s == "general" || s == "site" || get_logiciel_by_slug(s).is_some() }
+

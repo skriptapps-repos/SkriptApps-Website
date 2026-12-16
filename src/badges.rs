@@ -44,3 +44,4 @@ pub fn fmt_pct(p: f64) -> String {
 }
 
 pub const PROTECTED_BADGES: [&str; 3] = ["founder", "cofounder", "administrator"];
+

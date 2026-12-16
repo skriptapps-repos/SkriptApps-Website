@@ -227,3 +227,4 @@ create policy "ban_evidence_insert" on storage.objects for insert to anon, authe
   with check (bucket_id = 'ban-evidence');
 
 
+

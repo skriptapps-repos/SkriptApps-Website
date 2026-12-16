@@ -28,3 +28,4 @@ async fn load_staff(ctx: &Ctx, only_admins: bool) -> Vec<String> {
 }
 pub async fn get_staff_emails(ctx: &Ctx) -> Vec<String> { load_staff(ctx, false).await }
 pub async fn get_admin_emails(ctx: &Ctx) -> Vec<String> { load_staff(ctx, true).await }
+

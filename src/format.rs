@@ -171,3 +171,4 @@ pub fn enc(s: &str) -> String {
     const KEEP: &AsciiSet = &NON_ALPHANUMERIC.remove(b'-').remove(b'_').remove(b'.').remove(b'!').remove(b'~').remove(b'*').remove(b'\'').remove(b'(').remove(b')');
     utf8_percent_encode(s, KEEP).to_string()
 }
+

@@ -44,3 +44,4 @@ $$;
 grant execute on function public.user_stats(uuid) to anon, authenticated;
 
 
+
