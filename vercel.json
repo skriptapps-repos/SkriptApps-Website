@@ -1,0 +1,11 @@
+{
+  "functions": {
+    "api/handler.rs": { "runtime": "vercel-rust@4.0.9" }
+  },
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/api/handler" }
+  ],
+  "crons": [
+    { "path": "/api/keep-alive", "schedule": "0 10 */4 * *" }
+  ]
+}
