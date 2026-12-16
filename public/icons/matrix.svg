@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="matrix-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="55%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#34d399" />
+    </linearGradient>
+
+    <linearGradient id="glass-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0" />
+    </linearGradient>
+
+    <filter id="soft-shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#064e3b" flood-opacity="0.28" />
+    </filter>
+  </defs>
+
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#matrix-bg)" />
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#glass-sheen)" />
+  <rect x="26" y="26" width="460" height="460" rx="110" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="4" />
+
+  <g filter="url(#soft-shadow)">
+    <rect x="128" y="108" width="236" height="296" rx="34" fill="#ffffff" />
+
+    <path d="M 156 146 H 336 V 176 H 156 Z" fill="#10b981" fill-opacity="0.22" />
+    <rect x="156" y="146" width="180" height="156" rx="12" fill="none" stroke="#10b981" stroke-opacity="0.45" stroke-width="5" />
+
+    <line x1="156" y1="184" x2="336" y2="184" stroke="#10b981" stroke-opacity="0.45" stroke-width="4" />
+    <line x1="156" y1="224" x2="336" y2="224" stroke="#94a3b8" stroke-opacity="0.4" stroke-width="4" />
+    <line x1="156" y1="264" x2="336" y2="264" stroke="#94a3b8" stroke-opacity="0.4" stroke-width="4" />
+
+    <line x1="216" y1="146" x2="216" y2="302" stroke="#94a3b8" stroke-opacity="0.4" stroke-width="4" />
+    <line x1="276" y1="146" x2="276" y2="302" stroke="#94a3b8" stroke-opacity="0.4" stroke-width="4" />
+
+    <rect x="216" y="184" width="60" height="40" fill="#059669" fill-opacity="0.25" stroke="#059669" stroke-width="4" />
+  </g>
+
+  <g transform="translate(334, 326)" filter="url(#soft-shadow)">
+    <rect x="-54" y="-54" width="108" height="108" rx="28" fill="#064e3b" stroke="#ffffff" stroke-width="6" />
+    <rect x="-30" y="6" width="14" height="24" rx="5" fill="#34d399" />
+    <rect x="-7" y="-12" width="14" height="42" rx="5" fill="#6ee7b7" />
+    <rect x="16" y="-28" width="14" height="58" rx="5" fill="#ffffff" />
+  </g>
+</svg>
