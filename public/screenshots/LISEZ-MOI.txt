@@ -1,9 +1,0 @@
-Images de chaque application :
-
-  public/screenshots/<slug-application>/presentation/      -> page « Présentation » (et image de l'accueil : la 1re)
-  public/screenshots/<slug-application>/derniere_version/  -> page « Dernière version »
-
-Exemple : public/screenshots/skript-draft/presentation/01-feuille-seyes.png
-Les images sont triées par nom (01-, 02-, ...). La légende est tirée du nom du fichier.
-Si « derniere_version » est vide, la page reprend les images de « presentation ».
-Ancien classement (racine ou dossier de version) : encore lu, mais seulement pour Skript Draft.
