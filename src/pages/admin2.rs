@@ -241,8 +241,8 @@ pub async fn announcements_tab(ctx: &Ctx) -> Markup {
 // ---------------------------------------------------------------- Avertissements
 const WARN_LEVEL_OPTS: [(&str, &str); 3] = [("medium", "Jaune (modéré)"), ("high", "Rouge (grave)"), ("special", "Violet (spécial)")];
 
-fn warn_scope_opts() -> Opts {
-    let mut o: Opts = vec![("site".to_string(), "Site internet (page d’accueil)".to_string())];
+fn warn_scope_opts() -> Vec<(String, String)> {
+    let mut o: Vec<(String, String)> = vec![("site".to_string(), "Site internet (page d’accueil)".to_string())];
     o.extend(crate::data::get_all_logiciels().iter().map(|a| (a.slug.clone(), a.nom.clone())));
     o
 }
