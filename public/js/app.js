@@ -476,3 +476,23 @@
   });
 })();
 
+// Ouverture et fermeture en glissement + fondu des blocs <details class="ac-anim">
+document.addEventListener('click', (e) => {
+  const summary = e.target.closest('details.ac-anim > summary');
+  if (!summary || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  e.preventDefault();
+  const box = summary.parentElement, body = summary.nextElementSibling;
+  if (box.dataset.busy) return;
+  const opening = !box.open;
+  if (opening) box.open = true;
+  const full = body.offsetHeight + 'px';
+  const closed = { height: '0px', opacity: 0, transform: 'translateY(-10px)' };
+  const shown = { height: full, opacity: 1, transform: 'none' };
+  box.dataset.busy = '1';
+  body.style.overflow = 'hidden';
+  body.animate(opening ? [closed, shown] : [shown, closed], { duration: 260, easing: 'cubic-bezier(.22,.8,.28,1)' }).onfinish = () => {
+    if (!opening) box.open = false;
+    body.style.overflow = '';
+    delete box.dataset.busy;
+  };
+});

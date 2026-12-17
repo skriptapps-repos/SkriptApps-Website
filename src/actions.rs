@@ -1,4 +1,3 @@
-//! Port de src/app/actions.ts (Server Actions → routes POST /actions/*). revalidatePath/revalidateTag : sans objet (aucun cache).
 use crate::act::*;
 use crate::app_data::{get_beta_versions, get_public_versions};
 use crate::badges::{badge_by_id, BADGES};
@@ -57,7 +56,6 @@ async fn username_taken(ctx: &Ctx, name: &str) -> bool {
 fn jstr<'a>(v: &'a Value, k: &str) -> Option<&'a str> { v.get(k).and_then(|x| x.as_str()).filter(|x| !x.is_empty()) }
 fn start_session(ctx: &Ctx, d: &Value) { ctx.set_session(jstr(d, "access_token").unwrap_or(""), jstr(d, "refresh_token").unwrap_or(""), d.get("expires_in").and_then(|v| v.as_i64()).unwrap_or(3600)); }
 
-// ---------------------------------------------------------------- Authentification
 pub async fn login(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> Response {
     let email = s(&fd, "email", 254).to_lowercase();
     let password = raw(&fd, "password");
@@ -135,7 +133,6 @@ pub async fn change_password(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>)
     go(back, "ok", "Mot de passe modifié.")
 }
 
-// ---------------------------------------------------------------- Paramètres du compte
 async fn patch_profile(ctx: &Ctx, id: &str, body: Value) -> crate::sb::SbResult {
     rest(ctx, &format!("/profiles?id=eq.{id}"), Opts { method: Some("PATCH"), body: Some(body), ..Default::default() }).await
 }
@@ -179,7 +176,6 @@ pub async fn equip_badge(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> 
     go("/settings#badges", "ok", if id.is_empty() { "Badge retiré." } else { "Badge équipé." })
 }
 
-// ---------------------------------------------------------------- Programme Bêta
 pub async fn apply_beta(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> Response {
     let profile = req!(require_profile(&ctx));
     let motivation = s(&fd, "motivation", 2000);
@@ -235,7 +231,6 @@ pub async fn revoke_beta(Extension(ctx): Extension<Ctx>) -> Response {
     go("/dashboard#beta", "ok", "Ton titre de bêta-testeur a été révoqué.")
 }
 
-// ---------------------------------------------------------------- Gestion des membres (admin)
 pub async fn update_role(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> Response {
     let admin = req!(require_admin(&ctx));
     let user_id = s(&fd, "user_id", 50);
@@ -272,7 +267,6 @@ pub async fn set_badges(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> R
     go(&back, "ok", "Badges mis à jour.")
 }
 
-/// Date + durée (équivalent de setMonth / setFullYear de JavaScript, débordement de jours compris)
 fn add_calendar(base: chrono::DateTime<Utc>, months: i64) -> chrono::DateTime<Utc> {
     let total = base.year() as i64 * 12 + base.month0() as i64 + months;
     let (y, m0) = ((total.div_euclid(12)) as i32, total.rem_euclid(12) as u32);
@@ -317,7 +311,6 @@ pub async fn ban_user(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> Res
     go(&back, "ok", &if permanent { "Compte banni définitivement.".to_string() } else { format!("Compte banni jusqu’au {}.", fmt_date(until.as_deref())) })
 }
 
-/// /^[0-9a-f-]{36}\.(png|jpg|webp|gif)$/
 pub fn is_evidence_path(p: &str) -> bool {
     let Some((stem, ext)) = p.rsplit_once('.') else { return false };
     stem.chars().count() == 36 && stem.chars().all(|c| c.is_ascii_digit() || ('a'..='f').contains(&c) || c == '-') && ["png", "jpg", "webp", "gif"].contains(&ext)
@@ -366,7 +359,6 @@ pub async fn admin_update_profile(Extension(ctx): Extension<Ctx>, Form(fd): Form
     go(&back, "ok", "Profil du membre mis à jour.")
 }
 
-// ---------------------------------------------------------------- Contestation d'un bannissement
 pub async fn submit_appeal(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> Response {
     let Some(profile) = crate::sb::get_current_profile(&ctx).await else { return go("/login", "error", "Connecte-toi pour continuer.") };
     if !is_banned(Some(&profile)) { return go("/dashboard", "error", "Ton compte n’est pas banni."); }
@@ -414,7 +406,6 @@ pub async fn handle_appeal(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -
     go(back, "ok", &format!("{}{}", if decision == "accept" { "Contestation acceptée : compte débanni." } else { "Contestation refusée." }, note))
 }
 
-// ---------------------------------------------------------------- Idées épinglées
 pub async fn toggle_pin_idea(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> Response {
     req!(require_staff(&ctx));
     let id = s(&fd, "id", 50);
@@ -425,7 +416,6 @@ pub async fn toggle_pin_idea(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>)
     go("/admin?tab=ideas", "ok", if pin { "Idée épinglée en haut du fil." } else { "Idée désépinglée." })
 }
 
-// ---------------------------------------------------------------- Rapports de bugs
 pub async fn submit_bug_report(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> Response {
     let channel = if s(&fd, "channel", 10) == "beta" { "beta" } else { "stable" };
     let profile = crate::sb::get_current_profile(&ctx).await;
@@ -488,7 +478,6 @@ pub async fn delete_bug(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> R
     go("/admin?tab=bugs", "ok", "Bug supprimé définitivement.")
 }
 
-// ---------------------------------------------------------------- Changelogs (+ e-mails de notification)
 async fn notify_release(ctx: &Ctx, app_nom: &str, app_slug: &str, version: &str, title: &str, channel: &str, typ: &str, setup: &str, portable: &str) -> String {
     let major = channel == "stable" && typ == "major";
     let beta = channel == "beta";
@@ -576,7 +565,6 @@ pub async fn delete_changelog(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>
     go("/admin?tab=changelogs", "ok", "Version supprimée.")
 }
 
-// ---------------------------------------------------------------- Actualités
 pub async fn create_news(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> Response {
     let admin = req!(require_admin(&ctx));
     let title = s(&fd, "title", 160);
@@ -615,10 +603,8 @@ pub async fn delete_news(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> 
     go("/admin?tab=news", "ok", "Actualité supprimée.")
 }
 
-// ---------------------------------------------------------------- Boîte à idées
 pub async fn create_feature_request(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> Response {
     let profile = req!(require_profile(&ctx));
-    // application concernée : un slug connu, ou « suite » pour une idée générale sur Skript Apps
     let app = { let a = s(&fd, "app", 60); if a.is_empty() { "suite".to_string() } else { a.to_lowercase() } };
     if app != "suite" && crate::data::get_logiciel_by_slug(&app).is_none() { return go("/roadmap", "error", "Application inconnue."); }
     let back = if app == "suite" { "/roadmap".to_string() } else { format!("/roadmap?app={app}") };
@@ -665,12 +651,10 @@ pub async fn save_idea_note(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) 
     go("/admin?tab=ideas", "ok", if !note.is_empty() { "Note enregistrée : l’auteur de l’idée peut la voir." } else { "Note supprimée." })
 }
 
-// ---------------------------------------------------------------- Restrictions du site
 pub async fn save_locks(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> Response {
     let admin = req!(require_admin(&ctx));
     let now = now_iso();
     let mut rows: Vec<(String, bool)> = LOCK_DEFS.iter().map(|d| (d.0.to_string(), on(&fd, d.0))).collect();
-    // restrictions propres à chaque application (4.0)
     for a in crate::data::get_all_logiciels() {
         for d in crate::locks::APP_LOCK_DEFS.iter() {
             let key = crate::locks::app_lock_key(&a.slug, d.0);
@@ -685,8 +669,6 @@ pub async fn save_locks(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> R
     go("/admin?tab=settings", "ok", &if active > 0 { format!("Restrictions enregistrées ({active} active{}).", if active > 1 { "s" } else { "" }) } else { "Toutes les fonctions sont actives.".to_string() })
 }
 
-/// Configuration recommandée d'une application : un élément = une ligne `app_configs` (migration 15).
-/// Valeur vide ou identique à la valeur par défaut de apps.json → la ligne est supprimée (retour au défaut).
 pub async fn save_app_config(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> Response {
     let admin = req!(require_admin(&ctx));
     let slug = s(&fd, "app", 60);
@@ -711,7 +693,6 @@ pub async fn save_app_config(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>)
     go(&format!("/admin?tab=changelogs&app={}", app.slug), "ok", &format!("Configuration recommandée de {} enregistrée.", app.nom))
 }
 
-// ---------------------------------------------------------------- Annonces importantes
 const LEVELS: [&str; 4] = ["low", "medium", "high", "special"];
 const AUDIENCES: [&str; 4] = ["admin", "moderator", "beta", "all"];
 
@@ -762,7 +743,6 @@ pub async fn delete_announcement(Extension(ctx): Extension<Ctx>, Form(fd): Form<
 }
 
 
-// ---------------------------------------------------------------- Avertissements (site 4.3)
 const WARN_LEVELS: [&str; 3] = ["medium", "high", "special"];
 
 fn warn_scope_ok(scope: &str) -> bool { scope == "site" || crate::data::get_logiciel_by_slug(scope).is_some() }

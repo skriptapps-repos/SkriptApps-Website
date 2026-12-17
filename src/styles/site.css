@@ -1,4 +1,3 @@
-/* Mise en page du site — tout le reste (couleurs, boutons, onglets, cartes, animations) vient de app-ui.css */
 :root { --ui-font: var(--font-inter), 'Inter', 'Segoe UI', system-ui, sans-serif; }
 html { scroll-behavior: smooth; }
 body { margin: 0; min-height: 100vh; font-family: var(--ui-font); font-size: 15px; line-height: 1.55; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
@@ -16,14 +15,12 @@ a.top-btn, a.btn { text-decoration: none; display: inline-flex; align-items: cen
 .top-btn.lg { height: 44px; padding: 0 22px; font-size: 15px; border-radius: 12px; }
 .sec-title { margin: 6px 6px 0; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); }
 
-/* barre du haut */
 header.topbar { position: sticky; top: 10px; z-index: 50; height: 52px; padding: 0 10px; border-radius: 14px; display: flex; align-items: center; gap: 8px; }
 .site-brand { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
 .site-brand > span { display: flex; flex-direction: column; line-height: 1.15; }
 .rb-tab { text-decoration: none; }
 .seg-group.theme { align-self: center; }
 
-/* accueil */
 .hero { padding: 48px 28px 40px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
 .hero-logo { width: 88px; height: 88px; border-radius: 22px; box-shadow: 0 12px 34px color-mix(in srgb, var(--accent) 40%, transparent); }
 .hero h1 { margin: 4px 0 0; font-size: clamp(40px, 8vw, 68px); font-weight: 800; letter-spacing: -1.4px; line-height: 1.05; }
@@ -33,7 +30,6 @@ header.topbar { position: sticky; top: 10px; z-index: 50; height: 52px; padding:
 .card-logo { width: 48px; height: 48px; border-radius: 13px; flex: none; box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 35%, transparent); }
 .app-card p { margin: 4px 0 0; }
 
-/* pages d'un logiciel */
 .app-head { padding: 20px 22px 16px; display: flex; flex-direction: column; gap: 14px; }
 .app-head-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .app-logo { width: 54px; height: 54px; border-radius: 14px; flex: none; box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent); }
@@ -48,7 +44,6 @@ header.topbar { position: sticky; top: 10px; z-index: 50; height: 52px; padding:
 .ticks li { position: relative; padding-left: 20px; }
 .ticks li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
 
-/* téléchargement / archives */
 .dl-head { padding: 18px 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .dl-head h2 { margin: 0; font-size: 20px; } .dl-head p { margin: 2px 0 0; }
 .os { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; }
@@ -57,10 +52,8 @@ header.topbar { position: sticky; top: 10px; z-index: 50; height: 52px; padding:
 .ar-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 8px; }
 .ar-note { margin: 0 0 10px; color: var(--text-2); }
 
-/* changelogs : accordéon */
 .cl-head { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 8px; }
 
-/* pied de page */
 .foot { padding: 12px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; font-size: 12px; color: var(--muted); }
 .foot nav { display: flex; gap: 16px; } .foot a:hover { color: var(--accent); }
 
@@ -73,15 +66,12 @@ header.topbar { position: sticky; top: 10px; z-index: 50; height: 52px; padding:
 @media (max-width: 680px) { .site-brand .brand-sub { display: none; } .hero { padding: 36px 18px 30px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 
-/* ===== v2 ===== */
 main { display: flex; flex-direction: column; gap: 14px; }
 
-/* Boutons arrondis */
 .btn, .top-btn, .top-btn.lg, .chip, .seg-group, .seg, .rb-tabs, .rb-tab, .rb-pill { border-radius: 999px; }
 .btn, .chip { padding-left: 18px; padding-right: 18px; }
 .seg { padding-left: 12px; padding-right: 12px; }
 
-/* Dégradés en mouvement : motif horizontal qui se répète à l'identique, donc aucune coupure à la boucle */
 .ai-top-btn, .grad-text {
   background-image: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent));
   background-size: 200% 100%;
@@ -91,7 +81,6 @@ main { display: flex; flex-direction: column; gap: 14px; }
 .grad-text { -webkit-background-clip: text; background-clip: text; color: transparent; }
 html[data-anim='on'] .ai-top-btn:not(:disabled):hover { animation: gradFlow 4s linear infinite; } /* même durée au survol : pas de saut */
 
-/* Changement d'onglet / de page : apparition en cascade, sans à-coup */
 @keyframes pageIn { from { opacity: 0; transform: translateY(14px); } }
 .page-in { display: flex; flex-direction: column; gap: 14px; }
 .page-in > :not(.stack):not(.grid), .page-in .stack > *, .page-in .grid > * {
@@ -101,11 +90,9 @@ html[data-anim='on'] .ai-top-btn:not(:disabled):hover { animation: gradFlow 4s l
 .page-in > :nth-child(2) { --i: 1; } .page-in > :nth-child(3) { --i: 2; } .page-in > :nth-child(4) { --i: 3; }
 .app-head { animation: pageIn 0.55s cubic-bezier(0.22, 0.8, 0.28, 1) backwards; }
 
-/* Survol des cartes de présentation (même effet que les cartes de versions) */
 .feat { transition: transform 0.18s cubic-bezier(0.22, 0.8, 0.28, 1), box-shadow 0.18s ease, border-color 0.15s ease; }
 .feat:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 42%, var(--line)); box-shadow: 0 14px 30px color-mix(in srgb, var(--accent) 14%, transparent), inset 3px 0 0 var(--accent); }
 
-/* Changelogs : versions et catégories repliables */
 .cl-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 6px; }
 .cl-title { order: 5; flex: 1 1 100%; font-size: 15px; font-weight: 650; line-height: 1.35; }
 .cl-head:hover .cl-title { color: var(--accent); }
@@ -130,23 +117,18 @@ html[data-anim='on'] .ai-top-btn:not(:disabled):hover { animation: gradFlow 4s l
 .cat .ticks li::before { background: var(--c); }
 .cl-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; padding-bottom: 2px; }
 
-/* ===== v3 ===== */
-
-/* Bouton « Télécharger » : au survol, le dégradé reste intense (l'app le remplaçait par un fond clair) */
-
-/* Carte « version actuelle » : le contour dégradé apparaît / disparaît en fondu (plus de clignotement à la sortie du survol) */
 .cl-entry.current { isolation: isolate; }
 html .cl-entry.current:hover { border-color: #16a34a; background-color: color-mix(in srgb, #16a34a 9%, var(--soft)); background-image: none; animation: none; will-change: auto; }
 html[data-mode='dark'] .cl-entry.current:hover, html[data-mode='amoled'] .cl-entry.current:hover { border-color: #22c55e; }
 .cl-entry.current::before, .cl-entry.current::after { content: ''; position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.35s ease; }
-.cl-entry.current::before { /* anneau dégradé sur la bordure */
+.cl-entry.current::before {
   inset: -2px -2px -2px -4px; padding: 2px 2px 2px 4px; border-radius: inherit; z-index: 1;
   background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent)) 0 0 / 200% 100% repeat-x;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   animation: gradFlow 2s linear infinite paused;
 }
-.cl-entry.current::after { /* teinte douce à l'intérieur */
+.cl-entry.current::after {
   inset: 0; border-radius: 10px; z-index: -1;
   background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 12%, transparent), color-mix(in srgb, var(--accent-2) 12%, transparent), color-mix(in srgb, var(--accent) 12%, transparent)) 0 0 / 200% 100% repeat-x;
   animation: gradFlow 2s linear infinite paused;
@@ -154,7 +136,6 @@ html[data-mode='dark'] .cl-entry.current:hover, html[data-mode='amoled'] .cl-ent
 .cl-entry.current:hover::before, .cl-entry.current:hover::after { opacity: 1; animation-play-state: running; }
 .badge { transition: background 0.3s ease, color 0.3s ease; }
 
-/* Survol des onglets : la lueur défile toujours dans le même sens et ressort de l'autre côté (plus d'aller-retour) */
 @keyframes tabSweep { from { background-position: 200% 50%; } to { background-position: 0% 50%; } }
 .rb-tab:not(.ai)::before {
   border-radius: inherit;
@@ -165,7 +146,6 @@ html[data-mode='dark'] .cl-entry.current:hover, html[data-mode='amoled'] .cl-ent
 }
 .rb-tab:not(.ai):hover::before { opacity: 1; animation: tabSweep 1.8s linear infinite; animation-play-state: running; }
 
-/* Avertissement « application non signée » */
 .note { display: flex; gap: 12px; align-items: flex-start; padding: 14px 18px; border: 1px solid color-mix(in srgb, #f59e0b 42%, var(--line)); border-left-width: 4px; border-radius: 14px; background: color-mix(in srgb, #f59e0b 9%, var(--panel-solid)); }
 .note svg { flex: none; margin-top: 2px; color: #d97706; }
 .note strong { display: block; margin-bottom: 2px; }
@@ -175,7 +155,6 @@ html[data-mode='dark'] .cl-entry.current:hover, html[data-mode='amoled'] .cl-ent
 .note-s svg { flex: none; width: 15px; height: 15px; margin-top: 1px; color: #d97706; }
 .app-card .note-s, .cl-foot .note-s { flex: 1 1 100%; max-width: none; }
 
-/* Images de l'app */
 .hero-shot { display: block; width: min(100%, 940px); height: auto; margin-top: 16px; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 28px 70px color-mix(in srgb, var(--accent) 24%, transparent), 0 2px 10px rgba(20, 25, 50, 0.1); }
 .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
 .shot { padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--panel-solid); color: inherit; font: inherit; text-align: left; cursor: zoom-in; box-shadow: var(--shadow); transition: transform 0.18s cubic-bezier(0.22, 0.8, 0.28, 1), box-shadow 0.18s ease, border-color 0.15s ease; }
@@ -186,9 +165,6 @@ html[data-mode='dark'] .cl-entry.current:hover, html[data-mode='amoled'] .cl-ent
 @keyframes lbIn { from { opacity: 0; } }
 .lightbox { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; background: rgba(12, 8, 30, 0.72); backdrop-filter: blur(8px); animation: lbIn 0.25s ease; }
 
-/* ===== v4 ===== */
-
-/* Bouton « Télécharger » : au survol, un second dégradé, plus saturé et plus chaud, apparaît en fondu et défile */
 .top-btn.ai-top-btn { position: relative; isolation: isolate; overflow: hidden; transition: box-shadow 0.3s ease, transform 0.18s cubic-bezier(0.22, 0.8, 0.28, 1); }
 .top-btn.ai-top-btn:hover { background-color: transparent; background-image: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent)); color: #fff; filter: none; box-shadow: 0 10px 30px color-mix(in srgb, var(--accent-2) 55%, transparent), 0 0 0 3px color-mix(in srgb, #f97316 28%, transparent); }
 .top-btn.ai-top-btn::before {
@@ -198,7 +174,6 @@ html[data-mode='dark'] .cl-entry.current:hover, html[data-mode='amoled'] .cl-ent
 }
 .top-btn.ai-top-btn:hover::before, html[data-anim='on'] .topbar .top-btn.ai-top-btn:hover::before { opacity: 1; animation: gradFlow 2.4s linear infinite; animation-play-state: running; }
 
-/* Page « Dernière version » */
 .latest-head { padding: 22px 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .latest-head h2 { margin: 4px 0 0; font-size: clamp(22px, 3.4vw, 30px); line-height: 1.2; letter-spacing: -0.3px; }
 .latest-head p { margin: 0; }
@@ -210,7 +185,6 @@ html[data-mode='dark'] .cl-entry.current:hover, html[data-mode='amoled'] .cl-ent
 .latest-head .file-btns { margin-top: 8px; }
 .latest-head .note-s { margin-top: 4px; }
 
-/* Visionneuse : glissement entre les images */
 .lightbox figure { margin: 0; display: flex; flex-direction: column; gap: 10px; align-items: center; animation: lbPop 0.35s cubic-bezier(0.22, 0.8, 0.28, 1); }
 .lb-stage { display: grid; place-items: center; }
 .lb-stage > .lb-img { grid-area: 1 / 1; max-width: min(1100px, 92vw); max-height: 78vh; border-radius: 14px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
@@ -225,7 +199,6 @@ html[data-mode='dark'] .cl-entry.current:hover, html[data-mode='amoled'] .cl-ent
 @keyframes capIn { from { opacity: 0; transform: translateY(6px); } }
 .lightbox figcaption { color: #fff; font-size: 14px; font-weight: 600; animation: capIn 0.4s ease 0.1s backwards; } .lightbox figcaption .muted { color: rgba(255, 255, 255, 0.6); margin-left: 8px; font-weight: 500; }
 
-/* Flèches et croix : dégradé en mouvement au survol (fondu en entrée et en sortie) */
 .lb-btn { position: absolute; isolation: isolate; overflow: hidden; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 50%; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease; }
 .lb-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.3s ease; background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent)) 0 0 / 200% 100% repeat-x; animation: gradFlow 1.6s linear infinite paused; }
 .lb-btn:hover { transform: scale(1.1); border-color: transparent; box-shadow: 0 6px 20px color-mix(in srgb, var(--accent-2) 50%, transparent); }
@@ -234,16 +207,10 @@ html[data-mode='dark'] .cl-entry.current:hover, html[data-mode='amoled'] .cl-ent
 
 @keyframes lbPop { from { opacity: 0; transform: scale(0.96) translateY(10px); } }
 
-
-
-/* =====================================================================
-   4.0 : Skript Apps (suite de 21 applications)
-   ===================================================================== */
 img.brand-logo, img.hero-logo, img.app-logo, img.tile-ico, img.am-ico, img.sib-ico, img.recap-ico, img.lock-ico { display: block; object-fit: contain; }
 .suite-hero .hero-logo { width: 108px; height: 108px; border-radius: 26px; }
 .compact-hero { padding: 32px 24px 28px; }
 
-/* ---- menu « Applications » (bureau) ---- */
 .rb-tab[data-apps-toggle] { display: inline-flex; align-items: center; }
 .rb-tab[data-apps-toggle] .chev { width: 14px; height: 14px; transition: transform 0.2s ease; }
 .rb-tab.menu-open .chev { transform: rotate(180deg); }
@@ -269,7 +236,6 @@ html[data-mode='dark'] .am-tag.ok, html[data-mode='amoled'] .am-tag.ok { color: 
 @media (max-width: 1200px) { .am-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1100px) { .apps-menu { display: none !important; } }
 
-/* ---- menu mobile : liste des applications dépliable ---- */
 .mnav-panel { overflow-y: auto; overscroll-behavior: contain; }
 .mnav-group > .mnav-link { display: flex; align-items: center; justify-content: space-between; width: 100%; }
 .mnav-group .mnav-caret { transition: transform 0.2s ease; }
@@ -282,7 +248,6 @@ html[data-mode='dark'] .am-tag.ok, html[data-mode='amoled'] .am-tag.ok { color: 
 .mnav-sub small { margin-left: auto; color: var(--muted); font-size: 10px; font-weight: 700; }
 .mnav-sub .mnav-sub-cat { margin: 8px 0 2px 2px; font-size: 10px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); }
 
-/* ---- statuts ---- */
 .soon-badge { background: color-mix(in srgb, #f59e0b 20%, transparent); color: #b45309; }
 html[data-mode='dark'] .soon-badge, html[data-mode='amoled'] .soon-badge { color: #fbbf24; }
 .soon-note { display: flex; align-items: flex-start; gap: 14px; padding: 16px 20px; border: 1px dashed color-mix(in srgb, #f59e0b 60%, var(--line)); background: color-mix(in srgb, #f59e0b 8%, var(--panel)); }
@@ -291,7 +256,6 @@ html[data-mode='dark'] .soon-badge, html[data-mode='amoled'] .soon-badge { color
 .soon-ico { font-size: 26px; line-height: 1; }
 .soon-note.big { padding: 24px; }
 
-/* ---- accueil / catalogue ---- */
 .suite-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
 .suite-stat { min-width: 132px; padding: 10px 18px; border-radius: 14px; background: var(--accent-soft); display: flex; flex-direction: column; align-items: center; }
 .suite-stat b { font-size: 28px; line-height: 1.1; }
@@ -321,7 +285,6 @@ html[data-mode='dark'] .soon-badge, html[data-mode='amoled'] .soon-badge { color
 .recap-name { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); text-decoration: none; }
 .recap-ico { width: 28px; height: 28px; border-radius: 8px; }
 
-/* ---- thème d'une application (couleurs de son icône) ---- */
 .app-themed { --accent: var(--app-accent); --accent-2: var(--app-accent2); --accent-soft: color-mix(in srgb, var(--app-accent) 13%, transparent); --accent-hover: color-mix(in srgb, var(--app-accent) 82%, #000); }
 html[data-mode='dark'] .app-themed, html[data-mode='amoled'] .app-themed { --accent: color-mix(in srgb, var(--app-accent) 70%, #fff); --accent-2: color-mix(in srgb, var(--app-accent2) 78%, #fff); --accent-soft: color-mix(in srgb, var(--app-accent) 26%, transparent); --accent-hover: color-mix(in srgb, var(--app-accent) 85%, #fff); }
 .app-themed .app-head { position: relative; overflow: hidden; border-color: color-mix(in srgb, var(--app-accent) 40%, var(--line)); }
@@ -339,13 +302,11 @@ html[data-mode='dark'] .app-themed .app-head::before, html[data-mode='amoled'] .
 .sib span { display: flex; flex-direction: column; line-height: 1.2; }
 .sib-ico { width: 34px; height: 34px; border-radius: 10px; }
 
-/* ---- filtres par application ---- */
 .app-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
 .app-chip { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2); font-size: 12px; font-weight: 600; text-decoration: none; transition: border-color 0.15s ease, color 0.15s ease; }
 .app-chip:hover { border-color: var(--accent); color: var(--accent); }
 .app-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-/* ---- admin : restrictions par application ---- */
 .lock-h { margin: 18px 0 2px; font-size: 15px; }
 .lock-apps { display: flex; flex-direction: column; gap: 8px; }
 .lock-app { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
@@ -356,16 +317,8 @@ html[data-mode='dark'] .app-themed .app-head::before, html[data-mode='amoled'] .
 .lock-app.has-on { border-color: color-mix(in srgb, #dc2626 45%, var(--line)); }
 .lock-ico { width: 28px; height: 28px; border-radius: 8px; flex: none; }
 
-
-/* =====================================================================
-   4.1
-   ===================================================================== */
 :root { --suite-a: #7c3aed; --suite-b: #ec4899; }
 
-/* ---- bouton dégradé : survol fluide (plus de clignotement) ----
-   Cause : au survol, trois règles se battaient (fond pastel de .top-btn:hover, décalage de 1 px vers le haut qui faisait
-   perdre le survol sur le bord bas, animation relancée à une autre vitesse). Le fond, la vitesse et la position restent
-   désormais identiques au repos et au survol : seul le voile coloré apparaît en fondu. */
 html .top-btn.ai-top-btn,
 html .top-btn.ai-top-btn:not(:disabled):hover {
   background-color: transparent;
@@ -378,14 +331,12 @@ html[data-anim='on'] .top-btn.ai-top-btn:not(:disabled):hover { animation: gradF
 .top-btn.ai-top-btn { transition: box-shadow 0.35s ease; }
 .top-btn.ai-top-btn:hover { box-shadow: 0 6px 18px color-mix(in srgb, var(--accent-2) 38%, transparent); }
 
-/* ---- statut « Bêta » (violet) ---- */
 .beta-badge { background: color-mix(in srgb, #8b5cf6 20%, transparent); color: #6d28d9; }
 html[data-mode='dark'] .beta-badge, html[data-mode='amoled'] .beta-badge { color: #c4b5fd; }
 .am-tag.beta { background: color-mix(in srgb, #8b5cf6 20%, transparent); color: #6d28d9; }
 html[data-mode='dark'] .am-tag.beta, html[data-mode='amoled'] .am-tag.beta { color: #c4b5fd; }
 .suite-stat.beta b { color: #8b5cf6; }
 
-/* ---- titres de sections de l'accueil mis en valeur ---- */
 .sec-title.sec-hl {
   position: relative; margin: 26px 6px 4px; padding-left: 16px;
   font-size: clamp(21px, 3.2vw, 30px); font-weight: 800; letter-spacing: -0.4px; line-height: 1.2; text-transform: none; color: var(--text);
@@ -393,12 +344,10 @@ html[data-mode='dark'] .am-tag.beta, html[data-mode='amoled'] .am-tag.beta { col
 .sec-title.sec-hl::before { content: ''; position: absolute; left: 0; top: 0.1em; bottom: 0.45em; width: 5px; border-radius: 99px; background: linear-gradient(180deg, var(--suite-a), var(--suite-b)); }
 .sec-title.sec-hl::after { content: ''; display: block; width: 72px; height: 3px; margin-top: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--suite-a), var(--suite-b)); opacity: 0.85; }
 
-/* ---- image de l'accueil + légende ---- */
 .hero-fig { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(100%, 940px); margin: 16px 0 0; }
 .hero-fig .hero-shot { width: 100%; margin-top: 0; }
 .hero-fig figcaption { font-size: 13px; font-weight: 600; color: var(--muted); }
 
-/* ---- Signaler un bug : choix de l'application ---- */
 .app-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; }
 .app-pick-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel-solid); color: var(--text); text-decoration: none; animation: pageIn 0.45s cubic-bezier(0.22, 0.8, 0.28, 1) backwards; animation-delay: calc(min(var(--i, 0), 10) * 40ms); transition: transform 0.18s cubic-bezier(0.22, 0.8, 0.28, 1), border-color 0.15s ease, box-shadow 0.2s ease; }
 a.app-pick-item:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--app-accent) 55%, var(--line)); box-shadow: 0 8px 20px color-mix(in srgb, var(--app-accent) 14%, transparent); }
@@ -407,7 +356,6 @@ a.app-pick-item:hover { transform: translateY(-2px); border-color: color-mix(in 
 img.app-pick-ico, img.bug-app-ico { display: block; object-fit: contain; width: 42px; height: 42px; border-radius: 12px; flex: none; }
 .bug-app-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 
-/* ---- barre de défilement aux couleurs de la suite ---- */
 html { scrollbar-width: thin; scrollbar-color: #8b5cf6 transparent; }
 @supports selector(::-webkit-scrollbar) {
   html { scrollbar-width: auto; scrollbar-color: auto; }
@@ -420,18 +368,12 @@ html { scrollbar-width: thin; scrollbar-color: #8b5cf6 transparent; }
 .apps-menu, .ac-select-list, .mnav-panel, textarea, .table-wrap { scrollbar-width: thin; scrollbar-color: #8b5cf6 transparent; }
 @supports selector(::-webkit-scrollbar) { .apps-menu, .ac-select-list, .mnav-panel, textarea, .table-wrap { scrollbar-width: auto; scrollbar-color: auto; } }
 
-/* ---- menus dépliants animés (glissement + fondu) : restrictions par application, « Modifier cette actualité » ---- */
 details[data-anim-details] > summary { transition: color 0.2s ease; }
 .mnav-sub small.mnav-beta { color: #7c3aed; }
 
-/* =====================================================================
-   4.2
-   ===================================================================== */
-/* boutons (même grisés / <span>) : texte toujours centré, horizontalement et verticalement */
 .btn, .top-btn, .chip { justify-content: center; text-align: center; }
 span.btn, span.top-btn, span.chip { display: inline-flex; align-items: center; justify-content: center; line-height: 1.2; box-sizing: border-box; }
 
-/* configuration recommandée */
 .cfg-panel { margin-top: 18px; padding: 20px 24px; }
 .cfg-title { margin: 0 0 2px; }
 .cfg-sub { margin: 0 0 12px; }
@@ -442,7 +384,6 @@ span.btn, span.top-btn, span.chip { display: inline-flex; align-items: center; j
 .cfg-list li span { color: var(--muted); }
 @media (max-width: 560px) { .cfg-list li { grid-template-columns: 1fr; gap: 2px; } }
 
-/* ---- avertissements (panel admin > Avertissements) : jaune = modéré, rouge = grave, violet = spécial ---- */
 .warn-stack { display: grid; gap: 12px; margin: 0 0 16px; }
 .warn-box { --w: #f59e0b; --w-text: #92400e; display: flex; align-items: flex-start; gap: 14px; padding: 16px 20px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--w) 55%, var(--line)); border-left: 5px solid var(--w); background: color-mix(in srgb, var(--w) 11%, var(--panel)); box-shadow: var(--shadow); }
 .warn-box.warn-high { --w: #dc2626; --w-text: #b91c1c; }

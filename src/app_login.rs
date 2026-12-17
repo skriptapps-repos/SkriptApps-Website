@@ -1,0 +1,175 @@
+//! Connexion des applications par code à 6 chiffres : une seule mécanique pour toutes les applis.
+use crate::act::require_profile;
+use crate::config::{env, SUPABASE_ANON_KEY, SUPABASE_URL};
+use crate::ctx::Ctx;
+use crate::data::get_logiciel_by_slug;
+use crate::format::enc;
+use crate::ui::{render, Page};
+use axum::extract::{Extension, Form, Query};
+use axum::http::{HeaderMap, StatusCode};
+use axum::response::{IntoResponse, Redirect, Response};
+use axum::Json;
+use maud::html;
+use serde::Deserialize;
+use serde_json::{json, Value};
+use std::collections::HashMap;
+
+/// Appel Supabase ; `key` est la clé publique ou la clé service_role (jamais envoyée au client).
+async fn call(method: reqwest::Method, path: &str, key: &str, body: Option<Value>) -> Option<Value> {
+    let mut req = crate::sb::HTTP.request(method, format!("{}{path}", *SUPABASE_URL)).header("apikey", key).header("Authorization", format!("Bearer {key}"));
+    if let Some(b) = body { req = req.json(&b); }
+    let res = req.send().await.ok()?;
+    if !res.status().is_success() { return None; }
+    res.json().await.ok()
+}
+
+fn service_key() -> Option<String> { env("SUPABASE_SERVICE_ROLE_KEY").filter(|k| !k.is_empty()) }
+
+async fn view(ctx: &Ctx, slug: &str, code: Option<String>, error: Option<&str>) -> Response {
+    let Some(app) = get_logiciel_by_slug(slug) else { return (StatusCode::NOT_FOUND, "Application inconnue").into_response() };
+    let body = html! {
+        div class="ac-wrap page-in" {
+            section class="panel ac-head" { div class="grow" { h1 { "Connecter " (app.nom) } p class="muted" { "Génère un code, puis saisis-le dans l’application." } } }
+            section class="ac-card" style="text-align:center" {
+                @if let Some(c) = &code {
+                    p style="font-size:2.6rem;font-weight:800;letter-spacing:.35em;margin:.4rem 0" { (c) }
+                    p class="muted" { "Valable 5 minutes, utilisable une seule fois. Ne le communique à personne." }
+                }
+                @if let Some(e) = error { p { (e) } }
+                form action="/connecter" method="post" {
+                    input type="hidden" name="app" value=(slug);
+                    button class="btn btn-primary" type="submit" { @if code.is_some() { "Nouveau code" } @else { "Générer un code" } }
+                }
+            }
+        }
+    };
+    render(ctx, Page::titled("Connecter une application", body)).await
+}
+
+pub async fn page(Extension(ctx): Extension<Ctx>, Query(q): Query<HashMap<String, String>>) -> Response {
+    let slug = q.get("app").map(String::as_str).unwrap_or("");
+    if get_logiciel_by_slug(slug).is_none() { return (StatusCode::NOT_FOUND, "Application inconnue").into_response(); }
+    if require_profile(&ctx).await.is_err() {
+        return Redirect::to(&format!("/login?next={}", enc(&format!("/connecter?app={slug}")))).into_response();
+    }
+    view(&ctx, slug, None, None).await
+}
+
+#[derive(Deserialize)]
+pub struct NewCode { app: String }
+
+pub async fn create(Extension(ctx): Extension<Ctx>, Form(f): Form<NewCode>) -> Response {
+    if get_logiciel_by_slug(&f.app).is_none() { return StatusCode::NOT_FOUND.into_response(); }
+    let profile = match require_profile(&ctx).await { Ok(p) => p, Err(r) => return r };
+    let code = match service_key() {
+        Some(key) => call(reqwest::Method::POST, "/rest/v1/rpc/create_app_code", &key, Some(json!({ "p_user": profile.id, "p_app": f.app }))).await
+            .and_then(|v| v.as_str().map(String::from)),
+        None => None,
+    };
+    let error = code.is_none().then_some("Impossible de générer un code pour le moment.");
+    view(&ctx, &f.app, code, error).await
+}
+
+#[derive(Deserialize)]
+pub struct Login { app: String, code: String }
+
+fn refuse(status: StatusCode, message: &str) -> Response { (status, Json(json!({ "error": message }))).into_response() }
+
+fn session(v: &Value) -> Response {
+    Json(json!({ "access_token": v["access_token"], "refresh_token": v["refresh_token"], "expires_in": v["expires_in"],
+        "user": { "id": v["user"]["id"], "email": v["user"]["email"] } })).into_response()
+}
+
+/// POST /api/app/login { app, code } → session propre à l’application.
+pub async fn login(headers: HeaderMap, Json(l): Json<Login>) -> Response {
+    let Some(key) = service_key() else { return refuse(StatusCode::SERVICE_UNAVAILABLE, "Connexion non configurée") };
+    let ip = headers.get("x-forwarded-for").and_then(|v| v.to_str().ok()).and_then(|v| v.split(',').next()).unwrap_or("?").trim();
+    let user = call(reqwest::Method::POST, "/rest/v1/rpc/redeem_app_code", &key, Some(json!({ "p_app": l.app, "p_code": l.code, "p_ip": ip }))).await;
+    let Some(id) = user.as_ref().and_then(Value::as_str) else { return refuse(StatusCode::UNAUTHORIZED, "Code invalide, expiré ou trop d’essais") };
+    // Lien magique généré puis consommé côté serveur : aucun e-mail n’est envoyé.
+    let fresh = async {
+        let account = call(reqwest::Method::GET, &format!("/auth/v1/admin/users/{}", enc(id)), &key, None).await?;
+        let link = call(reqwest::Method::POST, "/auth/v1/admin/generate_link", &key, Some(json!({ "type": "magiclink", "email": account["email"] }))).await?;
+        call(reqwest::Method::POST, "/auth/v1/verify", &SUPABASE_ANON_KEY, Some(json!({ "type": "magiclink", "token_hash": link["hashed_token"] }))).await
+    };
+    match fresh.await { Some(v) => session(&v), None => refuse(StatusCode::BAD_GATEWAY, "Connexion impossible, génère un nouveau code") }
+}
+
+#[derive(Deserialize)]
+pub struct Refresh { refresh_token: String }
+
+/// POST /api/app/refresh { refresh_token } → nouvelle session.
+pub async fn refresh(Json(r): Json<Refresh>) -> Response {
+    let body = json!({ "refresh_token": r.refresh_token });
+    match call(reqwest::Method::POST, "/auth/v1/token?grant_type=refresh_token", &SUPABASE_ANON_KEY, Some(body)).await {
+        Some(v) => session(&v),
+        None => refuse(StatusCode::UNAUTHORIZED, "Session expirée, reconnecte-toi"),
+    }
+}
+
+const SCOPE: &str = "skript-quickdrop";
+
+/// Requête faite avec le jeton de l'utilisateur (ou la clé publique) : les règles RLS décident.
+async fn rest_as(method: reqwest::Method, path: &str, token: &str, body: Option<Value>) -> Option<Value> {
+    let mut req = crate::sb::HTTP.request(method, format!("{}/rest/v1{path}", *SUPABASE_URL))
+        .header("apikey", SUPABASE_ANON_KEY.as_str()).header("Authorization", format!("Bearer {token}")).header("Prefer", "return=representation");
+    if let Some(b) = body { req = req.json(&b); }
+    let res = req.send().await.ok()?;
+    if !res.status().is_success() { return None; }
+    res.json().await.ok()
+}
+
+fn bearer(h: &HeaderMap) -> &str {
+    h.get("authorization").and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer ")).unwrap_or(&SUPABASE_ANON_KEY)
+}
+
+/// GET /api/app/warnings : avertissements de QuickDrop ; `admin` indique si le jeton est celui d'un admin.
+pub async fn warnings(headers: HeaderMap) -> Response {
+    let token = bearer(&headers);
+    let list = rest_as(reqwest::Method::GET, &format!("/site_warnings?select=id,title,description,level,starts_at,ends_at&scope=eq.{SCOPE}&order=created_at.desc&limit=50"), token, None).await;
+    let admin = rest_as(reqwest::Method::POST, "/rpc/is_admin", token, Some(json!({}))).await == Some(Value::Bool(true));
+    match list { Some(l) => Json(json!({ "warnings": l, "admin": admin })).into_response(), None => refuse(StatusCode::BAD_GATEWAY, "Lecture impossible") }
+}
+
+#[derive(Deserialize)]
+pub struct WarningChange { #[serde(default)] delete: Option<String>, #[serde(default)] id: Option<String>, #[serde(default)] title: String, #[serde(default)] description: String, #[serde(default)] level: String, #[serde(default)] ends_at: String }
+
+/// POST /api/app/warnings : publier, modifier ou supprimer (admin uniquement, imposé par Supabase).
+pub async fn change_warning(headers: HeaderMap, Json(w): Json<WarningChange>) -> Response {
+    let token = bearer(&headers);
+    let done = if let Some(id) = &w.delete {
+        rest_as(reqwest::Method::DELETE, &format!("/site_warnings?scope=eq.{SCOPE}&id=eq.{}", enc(id)), token, None).await
+    } else {
+        let row = json!({ "scope": SCOPE, "title": w.title, "description": w.description, "level": w.level, "ends_at": w.ends_at });
+        match &w.id {
+            Some(id) => rest_as(reqwest::Method::PATCH, &format!("/site_warnings?scope=eq.{SCOPE}&id=eq.{}", enc(id)), token, Some(row)).await,
+            None => rest_as(reqwest::Method::POST, "/site_warnings", token, Some(row)).await,
+        }
+    };
+    match done.and_then(|v| v.as_array().map(|a| !a.is_empty())) {
+        Some(true) => Json(json!({ "ok": true })).into_response(),
+        _ => refuse(StatusCode::FORBIDDEN, "Refusé : compte admin requis et champs valides"),
+    }
+}
+
+/// POST /api/app/online : relais vers la fonction Supabase, qui applique toutes les limites.
+pub async fn online(headers: HeaderMap, Json(body): Json<Value>) -> Response {
+    let res = crate::sb::HTTP.post(format!("{}/rest/v1/rpc/qd_online", *SUPABASE_URL))
+        .header("apikey", SUPABASE_ANON_KEY.as_str()).header("Authorization", format!("Bearer {}", bearer(&headers)))
+        .json(&json!({ "p": body })).send().await;
+    let Ok(res) = res else { return refuse(StatusCode::BAD_GATEWAY, "Service injoignable") };
+    let ok = res.status().is_success();
+    let data: Value = res.json().await.unwrap_or_default();
+    if ok { Json(data).into_response() } else { refuse(StatusCode::BAD_REQUEST, data["message"].as_str().unwrap_or("Refusé")) }
+}
+
+/// GET /api/app/turn : identifiants de relais temporaires, seulement pendant un transfert accepté.
+pub async fn turn(headers: HeaderMap) -> Response {
+    let device = headers.get("x-device").and_then(|v| v.to_str().ok()).unwrap_or("");
+    let state = rest_as(reqwest::Method::POST, "/rpc/qd_online", bearer(&headers), Some(json!({ "p": { "action": "sync", "device": device } }))).await;
+    let active = state.as_ref().and_then(|s| s["transfers"].as_array()).is_some_and(|l| l.iter().any(|t| matches!(t["status"].as_str(), Some("accepted" | "offered"))));
+    let (true, Some(id), Some(secret)) = (active, env("TURN_KEY_ID"), env("TURN_KEY_API_TOKEN")) else { return refuse(StatusCode::FORBIDDEN, "Relais indisponible") };
+    let res = crate::sb::HTTP.post(format!("https://rtc.live.cloudflare.com/v1/turn/keys/{id}/credentials/generate-ice-servers"))
+        .bearer_auth(secret).json(&json!({ "ttl": 3600 })).send().await;
+    match res { Ok(r) if r.status().is_success() => Json(r.json::<Value>().await.unwrap_or_default()).into_response(), _ => refuse(StatusCode::BAD_GATEWAY, "Relais indisponible") }
+}

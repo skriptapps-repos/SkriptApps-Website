@@ -96,6 +96,15 @@ async fn keep_alive(Extension(ctx): Extension<Ctx>, req: Request) -> Response {
     (code, Json(json!({ "ok": res.ok, "status": res.status, "error": res.error, "at": at }))).into_response()
 }
 
+/// GET /api/version/:app : dernière version stable publiée, lue par les applications
+async fn app_version(Extension(ctx): Extension<Ctx>, Path(app): Path<String>) -> Response {
+    let path = format!("/changelogs?app=eq.{}&channel=eq.stable&is_published=eq.true&order=published_at.desc&limit=1&select=version", enc(&app));
+    let res = rest(&ctx, &path, Opts::anon()).await;
+    let version = res.data.as_ref().and_then(|d| d[0]["version"].as_str()).map(String::from);
+    let code = if res.ok { StatusCode::OK } else { StatusCode::BAD_GATEWAY };
+    (code, [(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")], Json(json!({ "version": version }))).into_response()
+}
+
 /// GET /auth/confirm?token_hash=...&type=recovery|signup|email
 async fn auth_confirm(Extension(ctx): Extension<Ctx>, Query(q): Query<HashMap<String, String>>) -> Response {
     let token_hash = q.get("token_hash").cloned().unwrap_or_default();
@@ -140,6 +149,13 @@ pub fn router() -> Router {
         .route("/assets/:file", get(asset))
         .route("/api/auth/session", post(api_session))
         .route("/api/keep-alive", get(keep_alive))
+        .route("/api/version/:app", get(app_version))
+        .route("/connecter", get(crate::app_login::page).post(crate::app_login::create))
+        .route("/api/app/login", post(crate::app_login::login))
+        .route("/api/app/refresh", post(crate::app_login::refresh))
+        .route("/api/app/online", post(crate::app_login::online))
+        .route("/api/app/turn", get(crate::app_login::turn))
+        .route("/api/app/warnings", get(crate::app_login::warnings).post(crate::app_login::change_warning))
         .route("/auth/confirm", get(auth_confirm))
         .route("/actions/logout", post(logout))
         .route("/login", get(p_login)).route("/forgot-password", get(p_forgot)).route("/reset-password", get(p_reset))
@@ -213,4 +229,3 @@ pub fn router() -> Router {
         .fallback(fallback)
         .layer(from_fn(session_layer))
 }
-

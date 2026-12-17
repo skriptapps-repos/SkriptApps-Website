@@ -1,5 +1,4 @@
-/* Comptes, admin, roadmap : s'appuie sur les classes existantes (panel, btn, badge, ticks…).
-   Les couleurs neutres dérivent de currentColor pour suivre les thèmes clair / sombre / AMOLED. */
+
 .ac-wrap { display: grid; gap: 1rem; }
 .ac-head { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
 .ac-head h1, .ac-head h2 { margin: 0; }
@@ -56,10 +55,8 @@ textarea.ac-input { min-height: 110px; resize: vertical; }
 .ac-row-split { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; }
 @media (max-width: 560px) { .ac-idea { flex-direction: column; } }
 
-/* ---------- Mise en page : espacement des panneaux ---------- */
 .ac-wrap > .panel { padding: 20px 22px; }
 
-/* ---------- Barre de navigation élargie (le contenu garde sa largeur de 1080 px) ---------- */
 .site { max-width: 1400px; }
 main, .site > .foot { width: 100%; max-width: 1080px; margin-inline: auto; }
 
@@ -71,7 +68,6 @@ main, .site > .foot { width: 100%; max-width: 1080px; margin-inline: auto; }
   header.topbar .top-btn { white-space: nowrap; flex: none; }
 }
 
-/* Écrans plus étroits : les onglets passent sur une 2e ligne au lieu de se superposer aux boutons */
 @media (max-width: 1400px) {
   header.topbar { flex-wrap: wrap; height: auto; padding: 8px 12px; row-gap: 8px; }
   .rb-tab-host { position: static; transform: none; order: 3; flex: 1 0 100%; width: auto; max-width: 100%; justify-content: flex-start; }
@@ -91,12 +87,8 @@ main, .site > .foot { width: 100%; max-width: 1080px; margin-inline: auto; }
 .ac-pw-btn { position: absolute; right: .3rem; top: 50%; transform: translateY(-50%); display: grid; place-items: center; padding: .4rem; border: 0; border-radius: 8px; background: transparent; color: inherit; opacity: .65; cursor: pointer; }
 .ac-pw-btn:hover, .ac-pw-btn:focus-visible { opacity: 1; background: color-mix(in srgb, currentColor 10%, transparent); }
 
-/* =====================================================================
-   NOUVEAUTÉS : sélecteurs, badges, survols animés, mobile…
-   ===================================================================== */
 @keyframes ac-flow { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
 
-/* ---------- survol des boutons : dégradé en mouvement (profil, admin, bêta, etc.) ---------- */
 .ac-wrap .btn, .ac-wrap .ac-tab, .ac-wrap .ac-vote, .ac-wrap .ac-heart, .ac-wrap .ac-link-card, .ac-wrap .ac-select-btn, .ac-wrap .ac-coll-btn {
   transition: color .2s, border-color .2s, transform .15s, box-shadow .2s;
 }
@@ -112,7 +104,6 @@ main, .site > .foot { width: 100%; max-width: 1080px; margin-inline: auto; }
 }
 .ac-wrap .ac-link-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124, 58, 237, .2); }
 
-/* bouton Admin de la barre de navigation : dégradé discret au repos, très fort au survol */
 .top-btn.admin-flow {
   color: inherit; border-color: color-mix(in srgb, #7c3aed 30%, transparent);
   background: linear-gradient(90deg, rgba(124, 58, 237, .13), rgba(236, 72, 153, .13), rgba(245, 158, 11, .13), rgba(236, 72, 153, .13), rgba(124, 58, 237, .13));
@@ -133,8 +124,6 @@ main, .site > .foot { width: 100%; max-width: 1080px; margin-inline: auto; }
   to   { box-shadow: 0 0 0 5px rgba(255, 255, 255, 1), 0 0 30px #ff0080, 0 0 64px #7928ca, 0 0 110px rgba(0, 212, 255, 1); }
 }
 
-/* ---------- onglet « Bêtas » grisé + notification ---------- */
-/* 4.1 : un <button> d'onglet (Applications, Bêtas grisé) reprend EXACTEMENT le style des liens : taille, graisse et couleur viennent de .rb-tab */
 button.rb-tab { border: 0; background: transparent; font-family: inherit; line-height: inherit; cursor: pointer; position: relative; }
 .rb-tab.is-disabled { opacity: .45; }
 .rb-dot { position: absolute; top: 4px; right: 3px; width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 2px rgba(255, 255, 255, .6); }
@@ -144,7 +133,6 @@ button.rb-tab { border: 0; background: transparent; font-family: inherit; line-h
   background: linear-gradient(135deg, #7c3aed, #ec4899); box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
 }
 
-/* ---------- menus de sélection personnalisés ---------- */
 .ac-select { position: relative; width: 100%; min-width: 0; }
 .ac-select-btn {
   width: 100%; display: flex; align-items: center; justify-content: space-between; gap: .5rem; text-align: left;
@@ -171,12 +159,10 @@ button.rb-tab { border: 0; background: transparent; font-family: inherit; line-h
 [data-mode="dark"] .ac-select-list li.sel, [data-mode="amoled"] .ac-select-list li.sel { color: #c4b5fd; }
 .ac-row-split .ac-field, .ac-form .ac-field { min-width: 0; }
 
-/* ---------- règles du mot de passe ---------- */
 .ac-rules { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .15rem; font-size: .82rem; opacity: .85; }
 .ac-rules li { display: flex; gap: .4rem; }
 .ac-rules li.ok { color: #16a34a; opacity: 1; font-weight: 600; }
 
-/* ---------- badges et raretés ---------- */
 .bd { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .65rem; border-radius: 999px; font-weight: 700; font-size: .82rem; white-space: nowrap; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
 .bd small { opacity: .8; font-weight: 600; }
 .bd-gold { color: #6b4700; border-color: #d99a00; background: linear-gradient(135deg, #fde68a, #f5b301, #fcd34d); }
@@ -190,7 +176,6 @@ button.rb-tab { border: 0; background: transparent; font-family: inherit; line-h
 .ac-badge-card p { margin: 0; }
 .ac-badge-admin { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 
-/* ---------- cartes, liens, fiches ---------- */
 .ac-links { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
 .ac-link-card { display: grid; gap: .25rem; padding: 1rem 1.1rem; border-radius: 14px; text-decoration: none; color: inherit; border: 1px solid color-mix(in srgb, currentColor 16%, transparent); background: color-mix(in srgb, currentColor 4%, transparent); }
 .ac-link-card span { font-size: .85rem; opacity: .75; }
@@ -212,18 +197,15 @@ button.rb-tab { border: 0; background: transparent; font-family: inherit; line-h
 .ac-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .ac-report > summary { color: #dc2626; }
 
-/* ---------- cœurs et votes ---------- */
 .ac-heart { display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .8rem; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; color: inherit; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); background: transparent; }
 .ac-heart.on { color: #fff; border-color: transparent; background: linear-gradient(135deg, #ec4899, #ef4444); }
 .ac-votes { display: grid; gap: .4rem; align-content: start; }
 .ac-vote { text-decoration: none; }
 .ac-vote.down.on { background: linear-gradient(135deg, #ef4444, #f97316); }
 
-/* ---------- survol des cartes d'actus ---------- */
 .ac-item.hover { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
 .ac-item.hover:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(124, 58, 237, .2); border-color: color-mix(in srgb, #7c3aed 55%, transparent); }
 
-/* ---------- « Lire la suite » : glissement + rotation de la flèche ---------- */
 .ac-coll-btn { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .9rem; border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer; color: inherit; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); background: transparent; }
 .ac-coll-btn svg { transition: transform .35s ease; }
 .ac-coll-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
@@ -231,10 +213,8 @@ button.rb-tab { border: 0; background: transparent; font-family: inherit; line-h
 .ac-collapse.open { grid-template-rows: 1fr; opacity: 1; }
 .ac-collapse > div { overflow: hidden; min-height: 0; }
 
-/* le sélecteur de thème reste visible dans les paramètres, même sur mobile */
 .ac-settings-theme .seg-group.theme { display: inline-flex !important; }
 
-/* ---------- mobile ---------- */
 @media (max-width: 640px) {
   .ac-wrap > .panel { padding: 16px; }
   .ac-head { flex-direction: column; align-items: stretch; }
@@ -254,10 +234,8 @@ button.rb-tab { border: 0; background: transparent; font-family: inherit; line-h
   .rb-notice { top: 120px; }
 }
 
-/* ---------- mot de passe : les 3 champs sur la même ligne, en haut de la carte ---------- */
 .ac-row-top { align-items: start !important; }
 
-/* ---------- carte « dernière version » : survol fluide, sans clignotement ---------- */
 html .cl-entry.current, html .cl-entry.current:hover {
   transform: none; will-change: auto; animation: none;
   background-image: none; background-color: color-mix(in srgb, #16a34a 9%, var(--soft)); border-color: #16a34a;
@@ -268,30 +246,25 @@ html[data-mode='dark'] .cl-entry.current:hover, html[data-mode='amoled'] .cl-ent
 html .cl-entry.current:hover { box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 24%, transparent); }
 .cl-entry.current::before, .cl-entry.current::after { transition: opacity .4s ease; will-change: opacity; }
 
-/* ---------- captures d'écran des bugs ---------- */
 .ac-shot-preview { display: block; max-width: 100%; max-height: 260px; border-radius: 10px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); object-fit: contain; }
 .ac-shot-msg { font-weight: 600; } .ac-shot-msg.error { color: #dc2626; } .ac-shot-msg.done { color: #16a34a; }
 
-/* ---------- performances ---------- */
 @media (prefers-reduced-motion: reduce) {
   .bd-mythic, .top-btn.admin-flow, .tier-mythic, .ac-wrap .btn:hover, .ac-wrap .ac-tab:hover { animation: none !important; }
   .ac-collapse, .ac-item.hover { transition: none; }
 }
 
-/* ---------- pied de page : sur mobile, centré sur 2 lignes ---------- */
 @media (max-width: 640px) {
   .foot { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
   .foot nav { flex-wrap: wrap; justify-content: center; gap: 6px 14px; }
 }
 
-/* ---------- champ de fichier au style du site ---------- */
 .ac-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .ac-file { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .ac-file-btn { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; }
 .ac-file:focus-within .ac-file-btn { outline: 2px solid #7c3aed; outline-offset: 2px; }
 .ac-file-name { font-size: .88rem; opacity: .75; word-break: break-all; }
 
-/* ---------- menu de navigation mobile ---------- */
 .mnav { display: none; }
 .mnav-btn { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .9rem; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; color: inherit; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); background: color-mix(in srgb, currentColor 6%, transparent); }
 .mnav-backdrop { position: fixed; inset: 0; z-index: 900; background: rgba(0, 0, 0, .5); }
@@ -309,7 +282,6 @@ html .cl-entry.current:hover { box-shadow: 0 12px 30px color-mix(in srgb, var(--
 .mnav-actions { display: grid; gap: .5rem; }
 .mnav-action { display: flex; justify-content: center; padding: .8rem 1rem !important; text-align: center; font-size: 1rem; }
 
-/* ---------- feuille de sélection (mobile) ---------- */
 .ac-sheet-backdrop { position: fixed; inset: 0; z-index: 999; background: rgba(0, 0, 0, .5); }
 .ac-select-list.sheet {
   left: 0 !important; right: 0 !important; width: auto !important; top: auto !important; bottom: 0 !important; max-height: 65dvh !important;
@@ -317,11 +289,8 @@ html .cl-entry.current:hover { box-shadow: 0 12px 30px color-mix(in srgb, var(--
 }
 .ac-select-list.sheet li { padding: .95rem 1rem; font-size: 1.02rem; }
 
-/* ---------- statistiques ---------- */
 .ac-stats-grid { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 
-/* ---------- barres de navigation sur mobile / tablette ---------- */
-/* 4.1 : le menu « téléphone » s'active dès 1100 px (barre trop chargée pour tenir sur un écran étroit) */
 @media (max-width: 1100px) {
   header.topbar { flex-wrap: nowrap; height: 56px; padding: 0 10px; row-gap: 0; }
   header.topbar .rb-tab-host, header.topbar .nav-actions { display: none; }
@@ -331,7 +300,6 @@ html .cl-entry.current:hover { box-shadow: 0 12px 30px color-mix(in srgb, var(--
 }
 .nav-actions { display: flex; align-items: center; gap: 8px; }
 
-/* barres d'onglets (page d'un logiciel, etc.) : défilement horizontal fluide, sans retour à la ligne */
 .rb-tabs { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
 .rb-tabs::-webkit-scrollbar { display: none; }
 .rb-tab { white-space: nowrap; flex: none; }
@@ -339,10 +307,9 @@ html .cl-entry.current:hover { box-shadow: 0 12px 30px color-mix(in srgb, var(--
   .app-head-top { flex-wrap: wrap; }
   .app-head .rb-tabs { margin-inline: -4px; }
   .rb-tab { padding-inline: 12px; }
-  .ac-select-btn, .ac-input { font-size: 16px; } /* évite le zoom automatique sur iPhone */
+  .ac-select-btn, .ac-input { font-size: 16px; }
 }
 
-/* ---------- animations de glissement : menus de sélection, feuille mobile, menu de navigation ---------- */
 @keyframes ac-drop-in  { from { opacity: 0; transform: translateY(-12px) scaleY(.9); clip-path: inset(0 0 100% 0 round 12px); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round 12px); } }
 @keyframes ac-drop-out { from { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round 12px); } to { opacity: 0; transform: translateY(-10px) scaleY(.92); clip-path: inset(0 0 100% 0 round 12px); } }
 @keyframes ac-rise-in  { from { opacity: 0; transform: translateY(12px) scaleY(.9); clip-path: inset(100% 0 0 0 round 12px); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round 12px); } }
@@ -374,14 +341,12 @@ html .cl-entry.current:hover { box-shadow: 0 12px 30px color-mix(in srgb, var(--
   .ac-select-list, .ac-sheet-backdrop, .mnav-backdrop, .mnav-panel, .mnav-list li, .mnav-actions { animation-duration: .01ms !important; animation-delay: 0ms !important; }
 }
 
-/* ---------- bêtas : avertissements ---------- */
 .ac-warn { margin: 0; padding: .65rem .9rem; border-radius: 10px; font-size: .92rem; font-weight: 600; color: #92400e; background: color-mix(in srgb, #f59e0b 16%, transparent); border-left: 4px solid #f59e0b; }
 .ac-warn.strong { color: #b91c1c; background: color-mix(in srgb, #dc2626 13%, transparent); border-left-color: #dc2626; }
 [data-mode="dark"] .ac-warn, [data-mode="amoled"] .ac-warn { color: #fcd34d; }
 [data-mode="dark"] .ac-warn.strong, [data-mode="amoled"] .ac-warn.strong { color: #fca5a5; }
 .ac-item.outdated { border-color: color-mix(in srgb, #dc2626 55%, transparent); }
 
-/* ---------- bannissements ---------- */
 .ban-screen { text-align: center; max-width: 640px; margin: 2rem auto; padding: 2rem 1.5rem; display: grid; gap: .9rem; justify-items: center; }
 .ban-icon { font-size: 3rem; }
 .ac-ban-details { display: grid; gap: .35rem; padding: .7rem .9rem; border-radius: 12px; border: 1px solid color-mix(in srgb, #dc2626 35%, transparent); background: color-mix(in srgb, #dc2626 6%, transparent); }
@@ -390,7 +355,6 @@ html .cl-entry.current:hover { box-shadow: 0 12px 30px color-mix(in srgb, var(--
 .ac-evidence-list { list-style: none; margin: .3rem 0 0; padding: 0; display: grid; gap: .4rem; }
 .ac-evidence-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 
-/* ---------- notifications flottantes ---------- */
 @keyframes ac-toast-in { from { opacity: 0; transform: translateY(-16px) scale(.97); } to { opacity: 1; transform: none; } }
 .ac-toasts { position: fixed; z-index: 800; top: 76px; left: 50%; transform: translateX(-50%); width: min(94vw, 540px); display: grid; gap: 8px; pointer-events: none; }
 .ac-toast { pointer-events: auto; display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; padding: .85rem 1rem; border-radius: 12px; font-weight: 600; color: #fff; box-shadow: 0 12px 32px rgba(0, 0, 0, .3); animation: ac-toast-in .3s cubic-bezier(.22, .8, .28, 1) both; }
@@ -398,7 +362,6 @@ html .cl-entry.current:hover { box-shadow: 0 12px 30px color-mix(in srgb, var(--
 .ac-toast.err { background: linear-gradient(135deg, #b91c1c, #dc2626); }
 .ac-toast button { flex: none; border: 0; background: transparent; color: inherit; font-size: 1.3rem; line-height: 1; cursor: pointer; opacity: .85; }
 
-/* ---------- mise en page robuste sur petits écrans (aucun élément ne doit élargir la page) ---------- */
 .site { overflow-x: clip; }
 .ac-wrap > *, .ac-card, .ac-item, .ac-form, .ac-field, .ac-pc { min-width: 0; max-width: 100%; }
 .ac-wrap { overflow-wrap: anywhere; }
@@ -424,7 +387,6 @@ fieldset.ac-pc { min-inline-size: 0; box-sizing: border-box; }
   .ac-tabs { max-width: 100%; }
 }
 
-/* ---------- boutons grisés (fonctions bloquées) ---------- */
 .is-locked, button.is-locked { opacity: .4; filter: grayscale(1); cursor: not-allowed !important; pointer-events: none; animation: none !important; box-shadow: none !important; }
 .btn:disabled, button.btn:disabled { opacity: .4; filter: grayscale(1); cursor: not-allowed; pointer-events: none; }
 .ac-lock { cursor: pointer; }
@@ -432,7 +394,6 @@ fieldset.ac-pc { min-inline-size: 0; box-sizing: border-box; }
 .ac-lock-top { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .ac-lock-top input { width: 1.15rem; height: 1.15rem; accent-color: #dc2626; }
 
-/* ---------- fenêtre d'avertissement ---------- */
 @keyframes ac-modal-in { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
 .ac-modal-backdrop { position: fixed; inset: 0; z-index: 950; display: grid; place-items: center; padding: 1rem; background: rgba(0, 0, 0, .55); animation: ac-fade-in .25s ease both; }
 .ac-modal { width: min(100%, 440px); display: grid; gap: .7rem; justify-items: center; text-align: center; padding: 1.6rem 1.4rem; border-radius: 18px; background: Canvas; color: CanvasText; box-shadow: 0 24px 60px rgba(0, 0, 0, .45); animation: ac-modal-in .3s cubic-bezier(.22, .8, .28, 1) both; }
@@ -442,7 +403,6 @@ fieldset.ac-pc { min-inline-size: 0; box-sizing: border-box; }
 .ac-modal-icon { font-size: 2.4rem; }
 .ac-modal-actions { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin-top: .4rem; }
 
-/* ---------- annonces en haut du site ---------- */
 .ann-stack { display: grid; }
 .ann { display: flex; align-items: flex-start; gap: .7rem; padding: .65rem 1rem; font-size: .93rem; }
 .ann-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -454,11 +414,9 @@ fieldset.ac-pc { min-inline-size: 0; box-sizing: border-box; }
 .ann-special { color: #fff; background: #7c3aed; }
 @media (prefers-reduced-motion: reduce) { .ac-modal, .ac-modal-backdrop { animation-duration: .01ms !important; } }
 
-/* ---------- fenêtre d'avertissement : texte long ---------- */
 .ac-modal { width: min(100%, 520px); }
 .ac-modal .ac-modal-text { font-weight: 500; text-align: left; line-height: 1.55; }
 
-/* ---------- popup « zone réservée » : fondu + glissement (apparition et disparition) ---------- */
 @keyframes rb-notice-in  { from { opacity: 0; transform: translate(-50%, -18px) scale(.95); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
 @keyframes rb-notice-out { from { opacity: 1; transform: translate(-50%, 0) scale(1); } to { opacity: 0; transform: translate(-50%, -18px) scale(.95); } }
 .rb-notice { animation: rb-notice-in .38s cubic-bezier(.22, .8, .28, 1) both; }

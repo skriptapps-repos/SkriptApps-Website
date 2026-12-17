@@ -216,7 +216,7 @@ pub async fn announcements_tab(ctx: &Ctx) -> Markup {
                         }
                         @if let Some(t) = jo(a, "title") { h4 { (t) } }
                         p style="margin:0;white-space:pre-wrap" { (jv(a, "message")) }
-                        details class="ac-edit" {
+                        details class="ac-edit ac-anim" {
                             summary { "Modifier cette annonce" }
                             form action="/actions/update-announcement" method="post" class="ac-form" style="margin-top:.6rem" {
                                 (hid("id", &jv(a, "id")))
@@ -555,4 +555,3 @@ pub async fn help_tab(ctx: &Ctx) -> Markup {
         }
     }
 }
-

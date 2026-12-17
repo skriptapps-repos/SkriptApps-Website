@@ -1082,8 +1082,8 @@
         "#22d3ee"
       ]
     },
-    "slogan": "Le transfert de fichiers instantané sur votre réseau local, sans cloud ni câble.",
-    "description": "Une alternative locale à AirDrop et LocalSend pour envoyer fichiers, dossiers et images entre votre ordinateur et votre téléphone en quelques secondes, par Wi-Fi, sans passer par internet.",
+    "slogan": "Envoyez vos fichiers d’un appareil à l’autre, en toute simplicité, sans câble.",
+    "description": "Une alternative à AirDrop et LocalSend pour envoyer fichiers et textes entre ordinateurs, téléphones et tablettes. En local par Wi-Fi sans compte, et bientôt par Internet avec un compte Skript.",
     "plateformes": [
       "Windows",
       "macOS",
@@ -1092,7 +1092,25 @@
     "presentation": [
       {
         "titre": "Présentation générale",
-        "contenu": "Skript QuickDrop permet d’envoyer des fichiers, des dossiers entiers ou du texte entre votre ordinateur et n’importe quel appareil connecté au même réseau Wi-Fi (téléphone, tablette, autre PC). Aucun compte, aucun câble USB et aucun serveur externe : tout passe directement en local, à la vitesse maximale de votre réseau."
+        "contenu": "Skript QuickDrop transfère des fichiers et du texte entre les appareils connectés au même réseau Wi-Fi. Sans compte, tout fonctionne en local : le téléphone rejoint l’ordinateur en scannant un QR Code, sans rien installer."
+      },
+      {
+        "titre": "Le radar",
+        "contenu": "Choisissez « Envoyer » ou « Recevoir », puis touchez un appareil :",
+        "points": [
+          "Envoi vers un ou plusieurs appareils : ordinateur, téléphone ou tablette.",
+          "Le destinataire voit le nom, le type et la taille du fichier, puis accepte ou refuse.",
+          "Jusqu’à 500 Mo par fichier sur le radar."
+        ]
+      },
+      {
+        "titre": "Par Internet (bientôt)",
+        "contenu": "Le transfert à distance sera réservé aux personnes connectées à leur compte Skript :",
+        "points": [
+          "500 Mo maximum par fichier.",
+          "3 fichiers par jour et par compte.",
+          "Sans compte, QuickDrop reste utilisable en local avec le QR Code."
+        ]
       },
       {
         "titre": "Simple comme un scan",
@@ -1106,11 +1124,11 @@
       },
       {
         "titre": "Sécurité et confidentialité locale",
-        "contenu": "Vos fichiers ne quittent jamais votre maison ou votre salle de classe :",
+        "contenu": "En local, vos fichiers restent sur votre réseau :",
         "points": [
-          "Double barrière de protection : jeton de session aléatoire à chaque démarrage et approbation manuelle obligatoire sur l’ordinateur avant chaque transfert.",
-          "Aucune donnée envoyée sur internet, aucun cloud intermédiaire, aucune limite de taille imposée par un serveur.",
-          "Mode portable disponible pour l’emporter et le lancer depuis une clé USB sans installation."
+          "Jeton de session aléatoire à chaque démarrage et accord demandé avant chaque transfert.",
+          "En local, aucun cloud intermédiaire : les fichiers ne passent pas par Internet.",
+          "Mode portable pour le lancer depuis une clé USB sans installation."
         ]
       },
       {
@@ -1305,4 +1323,3 @@
     ]
   }
 ]
-
