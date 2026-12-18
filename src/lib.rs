@@ -1,4 +1,4 @@
-//! Skript Apps 4.0 — site de la suite d'applications Skript (réécriture Rust/Axum du site Next.js 2.9). Point d'entrée Vercel : api/handler.rs
+//! Skript Apps 4.0 — site de la suite d'applications Skript (réécriture Rust/Axum du site Next.js 2.9). Point d'entrée Cloudflare Workers : src/entry.rs
 pub mod act;
 pub mod app_login;
 pub mod actions;
@@ -6,6 +6,7 @@ pub mod actions2;
 pub mod badges;
 pub mod components;
 pub mod email;
+mod entry;
 pub mod privileged;
 pub mod users;
 pub mod announcements;

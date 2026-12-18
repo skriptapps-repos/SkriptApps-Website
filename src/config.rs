@@ -24,8 +24,12 @@ pub fn clean_origin(raw: &str) -> String {
     }
 }
 
+/// Variables et secrets du Worker, mémorisés à la première requête.
+pub static WORKER_ENV: once_cell::sync::OnceCell<worker::Env> = once_cell::sync::OnceCell::new();
+
 pub fn env(name: &str) -> Option<String> {
-    std::env::var(name).ok()
+    let env = WORKER_ENV.get()?;
+    env.secret(name).map(|v| v.to_string()).or_else(|_| env.var(name).map(|v| v.to_string())).ok()
 }
 
 pub static SUPABASE_URL: Lazy<String> = Lazy::new(|| clean_origin(&env("NEXT_PUBLIC_SUPABASE_URL").unwrap_or_default()));

@@ -1,4 +1,5 @@
 //! Port de src/lib/email.ts (Resend : /emails et /emails/batch)
+use crate::sb::Dispatch;
 use crate::config::{env, site_url};
 use crate::sb::HTTP;
 use serde_json::{json, Value};
@@ -21,7 +22,7 @@ pub async fn send_email(to: &str, subject: &str, html: &str, reply_to: Option<&s
     if to.is_empty() { return Mail { ok: false, error: Some("Destinataire manquant".into()) }; }
     let mut body = json!({ "from": from(), "to": [to], "subject": subject, "html": html });
     if let Some(r) = reply_to.filter(|r| !r.is_empty()) { body["reply_to"] = json!(r); }
-    match HTTP.post("https://api.resend.com/emails").header("Authorization", format!("Bearer {key}")).header("Content-Type", "application/json").body(body.to_string()).send().await {
+    match HTTP.post("https://api.resend.com/emails").header("Authorization", format!("Bearer {key}")).header("Content-Type", "application/json").body(body.to_string()).dispatch().await {
         Ok(res) => { if res.status().is_success() { Mail { ok: true, error: None } } else { let s = res.status().as_u16(); Mail { ok: false, error: Some(format!("Resend {s}: {}", res.text().await.unwrap_or_default())) } } }
         Err(e) => Mail { ok: false, error: Some(e.to_string()) },
     }
@@ -38,11 +39,10 @@ pub async fn send_batch_email(recipients: &[String], subject: &str, html: &str) 
     let mut sent = 0;
     for chunk in list.chunks(100) {
         let body: Vec<Value> = chunk.iter().map(|to| json!({ "from": from(), "to": [to], "subject": subject, "html": html })).collect();
-        match HTTP.post("https://api.resend.com/emails/batch").header("Authorization", format!("Bearer {key}")).header("Content-Type", "application/json").body(Value::Array(body).to_string()).send().await {
+        match HTTP.post("https://api.resend.com/emails/batch").header("Authorization", format!("Bearer {key}")).header("Content-Type", "application/json").body(Value::Array(body).to_string()).dispatch().await {
             Ok(res) => { if !res.status().is_success() { let s = res.status().as_u16(); return Batch { ok: false, sent, error: Some(format!("Resend {s}: {}", res.text().await.unwrap_or_default())) }; } sent += chunk.len(); }
             Err(e) => return Batch { ok: false, sent, error: Some(e.to_string()) },
         }
     }
     Batch { ok: true, sent, error: None }
 }
-

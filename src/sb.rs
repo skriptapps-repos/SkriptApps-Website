@@ -138,7 +138,7 @@ pub async fn refresh_session(refresh: &str) -> Option<AuthSession> {
     let r = HTTP.post(format!("{}/auth/v1/token?grant_type=refresh_token", *SUPABASE_URL))
         .header("apikey", SUPABASE_ANON_KEY.as_str())
         .json(&serde_json::json!({ "refresh_token": refresh }))
-        .send().await.ok()?;
+        .dispatch().await.ok()?;
     if !r.status().is_success() { return None; }
     let j: Value = r.json().await.ok()?;
     Some(AuthSession {
@@ -187,7 +187,7 @@ pub async fn supabase_fetch(ctx: &Ctx, path: &str, opts: Opts) -> SbResult {
         if let (Ok(n), Ok(val)) = (HeaderName::from_bytes(k.as_bytes()), HeaderValue::from_str(v)) { rb = rb.header(n, val); }
     }
     if let Some(b) = &opts.body { rb = rb.body(b.to_string()); }
-    let res = match rb.send().await {
+    let res = match rb.dispatch().await {
         Ok(r) => r,
         Err(_) => return SbResult { ok: false, status: 0, data: None, error: Some("Impossible de joindre Supabase.".into()), headers: HeaderMap::new() },
     };
@@ -250,3 +250,27 @@ async fn load_profile(ctx: &Ctx) -> Option<Profile> {
     read().await
 }
 
+/// Sur Workers, les futurs réseau ne sont pas `Send` alors qu'Axum l'exige. Un Worker n'a qu'un seul fil :
+/// la requête et la lecture de la réponse sont enveloppées ensemble dans `SendFuture`.
+pub struct Reply { status: reqwest::StatusCode, headers: HeaderMap, body: String }
+
+impl Reply {
+    pub fn status(&self) -> reqwest::StatusCode { self.status }
+    pub fn headers(&self) -> &HeaderMap { &self.headers }
+    pub async fn text(self) -> Result<String, String> { Ok(self.body) }
+    pub async fn json<T: serde::de::DeserializeOwned>(self) -> Result<T, String> { serde_json::from_str(&self.body).map_err(|e| e.to_string()) }
+}
+
+pub trait Dispatch {
+    fn dispatch(self) -> impl std::future::Future<Output = Result<Reply, String>> + Send;
+}
+
+impl Dispatch for reqwest::RequestBuilder {
+    fn dispatch(self) -> impl std::future::Future<Output = Result<Reply, String>> + Send {
+        worker::send::SendFuture::new(async move {
+            let res = self.send().await.map_err(|e| e.to_string())?;
+            let (status, headers) = (res.status(), res.headers().clone());
+            Ok(Reply { status, headers, body: res.text().await.map_err(|e| e.to_string())? })
+        })
+    }
+}

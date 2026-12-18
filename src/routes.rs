@@ -84,7 +84,7 @@ async fn api_session(Extension(ctx): Extension<Ctx>, body: axum::body::Bytes) ->
 
 /// GET /api/keep-alive (Cron Vercel) : Authorization: Bearer <CRON_SECRET>
 async fn keep_alive(Extension(ctx): Extension<Ctx>, req: Request) -> Response {
-    let secret = std::env::var("CRON_SECRET").ok().filter(|s| !s.is_empty());
+    let secret = crate::config::env("CRON_SECRET").filter(|s| !s.is_empty());
     let auth = req.headers().get(header::AUTHORIZATION).and_then(|v| v.to_str().ok()).map(String::from);
     match (&secret, &auth) {
         (Some(s), Some(a)) if *a == format!("Bearer {s}") => {}

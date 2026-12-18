@@ -1,4 +1,5 @@
 //! Connexion des applications par code à 6 chiffres : une seule mécanique pour toutes les applis.
+use crate::sb::Dispatch;
 use crate::act::require_profile;
 use crate::config::{env, SUPABASE_ANON_KEY, SUPABASE_URL};
 use crate::ctx::Ctx;
@@ -18,7 +19,7 @@ use std::collections::HashMap;
 async fn call(method: reqwest::Method, path: &str, key: &str, body: Option<Value>) -> Option<Value> {
     let mut req = crate::sb::HTTP.request(method, format!("{}{path}", *SUPABASE_URL)).header("apikey", key).header("Authorization", format!("Bearer {key}"));
     if let Some(b) = body { req = req.json(&b); }
-    let res = req.send().await.ok()?;
+    let res = req.dispatch().await.ok()?;
     if !res.status().is_success() { return None; }
     res.json().await.ok()
 }
@@ -83,7 +84,7 @@ fn session(v: &Value) -> Response {
 /// POST /api/app/login { app, code } → session propre à l’application.
 pub async fn login(headers: HeaderMap, Json(l): Json<Login>) -> Response {
     let Some(key) = service_key() else { return refuse(StatusCode::SERVICE_UNAVAILABLE, "Connexion non configurée") };
-    let ip = headers.get("x-forwarded-for").and_then(|v| v.to_str().ok()).and_then(|v| v.split(',').next()).unwrap_or("?").trim();
+    let ip = headers.get("cf-connecting-ip").and_then(|v| v.to_str().ok()).and_then(|v| v.split(',').next()).unwrap_or("?").trim();
     let user = call(reqwest::Method::POST, "/rest/v1/rpc/redeem_app_code", &key, Some(json!({ "p_app": l.app, "p_code": l.code, "p_ip": ip }))).await;
     let Some(id) = user.as_ref().and_then(Value::as_str) else { return refuse(StatusCode::UNAUTHORIZED, "Code invalide, expiré ou trop d’essais") };
     // Lien magique généré puis consommé côté serveur : aucun e-mail n’est envoyé.
@@ -114,7 +115,7 @@ async fn rest_as(method: reqwest::Method, path: &str, token: &str, body: Option<
     let mut req = crate::sb::HTTP.request(method, format!("{}/rest/v1{path}", *SUPABASE_URL))
         .header("apikey", SUPABASE_ANON_KEY.as_str()).header("Authorization", format!("Bearer {token}")).header("Prefer", "return=representation");
     if let Some(b) = body { req = req.json(&b); }
-    let res = req.send().await.ok()?;
+    let res = req.dispatch().await.ok()?;
     if !res.status().is_success() { return None; }
     res.json().await.ok()
 }
@@ -156,7 +157,7 @@ pub async fn change_warning(headers: HeaderMap, Json(w): Json<WarningChange>) ->
 pub async fn online(headers: HeaderMap, Json(body): Json<Value>) -> Response {
     let res = crate::sb::HTTP.post(format!("{}/rest/v1/rpc/qd_online", *SUPABASE_URL))
         .header("apikey", SUPABASE_ANON_KEY.as_str()).header("Authorization", format!("Bearer {}", bearer(&headers)))
-        .json(&json!({ "p": body })).send().await;
+        .json(&json!({ "p": body })).dispatch().await;
     let Ok(res) = res else { return refuse(StatusCode::BAD_GATEWAY, "Service injoignable") };
     let ok = res.status().is_success();
     let data: Value = res.json().await.unwrap_or_default();
@@ -170,6 +171,6 @@ pub async fn turn(headers: HeaderMap) -> Response {
     let active = state.as_ref().and_then(|s| s["transfers"].as_array()).is_some_and(|l| l.iter().any(|t| matches!(t["status"].as_str(), Some("accepted" | "offered"))));
     let (true, Some(id), Some(secret)) = (active, env("TURN_KEY_ID"), env("TURN_KEY_API_TOKEN")) else { return refuse(StatusCode::FORBIDDEN, "Relais indisponible") };
     let res = crate::sb::HTTP.post(format!("https://rtc.live.cloudflare.com/v1/turn/keys/{id}/credentials/generate-ice-servers"))
-        .bearer_auth(secret).json(&json!({ "ttl": 3600 })).send().await;
+        .bearer_auth(secret).json(&json!({ "ttl": 3600 })).dispatch().await;
     match res { Ok(r) if r.status().is_success() => Json(r.json::<Value>().await.unwrap_or_default()).into_response(), _ => refuse(StatusCode::BAD_GATEWAY, "Relais indisponible") }
 }
