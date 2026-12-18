@@ -13,7 +13,7 @@ path = "src/lib.rs"
 # Point d'entrée unique : toutes les pages et API passent par cette fonction Vercel
 [dependencies]
 axum = { version = "0.7", default-features = false, features = ["query", "form", "json"] }
-worker = { version = "0.6", features = ["http"] }
+worker = { version = "0.9", features = ["http"] }
 
 tokio = { version = "1", features = ["macros"] }
 tower = { version = "0.4", features = ["util"] }
