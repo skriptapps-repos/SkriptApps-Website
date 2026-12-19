@@ -8,10 +8,10 @@
 Mêmes noms que sur Vercel :
 - `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` : type « Text ».
 - `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` et les autres secrets : type « Secret ».
-- `TURN_KEY_ID` et `TURN_KEY_API_TOKEN` : type « Secret ».
+- `TURN_KEY_ID` et `TURN_KEY_API_TOKEN` : **facultatifs**. Sans eux, QuickDrop envoie en liaison directe (STUN gratuit), sans relais.
 
 ## Déploiement
-Cloudflare → Workers & Pages → Create → Import a repository (GitHub). Commande de déploiement : `npx wrangler deploy`.
+Cloudflare → Workers & Pages → Create → Import a repository (GitHub). Commande de déploiement : `npx wrangler deploy` (Rust est installé par le build, la première compilation dure plusieurs minutes).
 Le fichier `wrangler.toml` compile le site en WebAssembly, sert `public/` et programme la tâche keep-alive (tous les 4 jours à 10 h UTC).
 
 ## À faire ensuite

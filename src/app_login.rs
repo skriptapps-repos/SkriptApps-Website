@@ -155,9 +155,10 @@ pub async fn change_warning(headers: HeaderMap, Json(w): Json<WarningChange>) ->
 
 /// POST /api/app/online : relais vers la fonction Supabase, qui applique toutes les limites.
 pub async fn online(headers: HeaderMap, Json(body): Json<Value>) -> Response {
-    let res = crate::sb::HTTP.post(format!("{}/rest/v1/rpc/qd_online", *SUPABASE_URL))
+    let stats = body["action"] == "stats";
+    let res = crate::sb::HTTP.post(format!("{}/rest/v1/rpc/{}", *SUPABASE_URL, if stats { "qd_stats" } else { "qd_online" }))
         .header("apikey", SUPABASE_ANON_KEY.as_str()).header("Authorization", format!("Bearer {}", bearer(&headers)))
-        .json(&json!({ "p": body })).dispatch().await;
+        .json(&if stats { json!({}) } else { json!({ "p": body }) }).dispatch().await;
     let Ok(res) = res else { return refuse(StatusCode::BAD_GATEWAY, "Service injoignable") };
     let ok = res.status().is_success();
     let data: Value = res.json().await.unwrap_or_default();
@@ -166,10 +167,12 @@ pub async fn online(headers: HeaderMap, Json(body): Json<Value>) -> Response {
 
 /// GET /api/app/turn : identifiants de relais temporaires, seulement pendant un transfert accepté.
 pub async fn turn(headers: HeaderMap) -> Response {
+    // Sans clé TURN, l'app se rabat sur la liaison directe (STUN public) : on répond tout de suite
+    let (Some(id), Some(secret)) = (env("TURN_KEY_ID"), env("TURN_KEY_API_TOKEN")) else { return refuse(StatusCode::NOT_FOUND, "Relais non configuré") };
     let device = headers.get("x-device").and_then(|v| v.to_str().ok()).unwrap_or("");
     let state = rest_as(reqwest::Method::POST, "/rpc/qd_online", bearer(&headers), Some(json!({ "p": { "action": "sync", "device": device } }))).await;
     let active = state.as_ref().and_then(|s| s["transfers"].as_array()).is_some_and(|l| l.iter().any(|t| matches!(t["status"].as_str(), Some("accepted" | "offered"))));
-    let (true, Some(id), Some(secret)) = (active, env("TURN_KEY_ID"), env("TURN_KEY_API_TOKEN")) else { return refuse(StatusCode::FORBIDDEN, "Relais indisponible") };
+    if !active { return refuse(StatusCode::FORBIDDEN, "Relais indisponible") }
     let res = crate::sb::HTTP.post(format!("https://rtc.live.cloudflare.com/v1/turn/keys/{id}/credentials/generate-ice-servers"))
         .bearer_auth(secret).json(&json!({ "ttl": 3600 })).dispatch().await;
     match res { Ok(r) if r.status().is_success() => Json(r.json::<Value>().await.unwrap_or_default()).into_response(), _ => refuse(StatusCode::BAD_GATEWAY, "Relais indisponible") }
