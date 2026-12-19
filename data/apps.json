@@ -1100,14 +1100,14 @@
         "points": [
           "Envoi vers un ou plusieurs appareils : ordinateur, téléphone ou tablette.",
           "Le destinataire voit le nom, le type et la taille du fichier, puis accepte ou refuse.",
-          "Jusqu’à 500 Mo par fichier sur le radar."
+          "Jusqu’à 1 Go par fichier sur le radar."
         ]
       },
       {
         "titre": "Par Internet (bientôt)",
         "contenu": "Le transfert à distance sera réservé aux personnes connectées à leur compte Skript :",
         "points": [
-          "500 Mo maximum par fichier.",
+          "1 Go maximum par fichier.",
           "3 fichiers par jour et par compte.",
           "Sans compte, QuickDrop reste utilisable en local avec le QR Code."
         ]
