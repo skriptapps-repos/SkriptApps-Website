@@ -1,5 +1,6 @@
 // Génère, à la compilation, la liste des images de public/screenshots (équivalent de src/lib/screenshots.js).
 // Aucun fs::read_dir au runtime : le résultat est figé dans le binaire.
+//update: fixed service_role in cloudflare
 use std::{env, fs, path::Path};
 
 const EXT: [&str; 6] = ["png", "jpg", "jpeg", "webp", "avif", "gif"];
