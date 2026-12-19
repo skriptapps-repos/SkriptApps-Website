@@ -62,12 +62,12 @@ pub struct NewCode { app: String }
 pub async fn create(Extension(ctx): Extension<Ctx>, Form(f): Form<NewCode>) -> Response {
     if get_logiciel_by_slug(&f.app).is_none() { return StatusCode::NOT_FOUND.into_response(); }
     let profile = match require_profile(&ctx).await { Ok(p) => p, Err(r) => return r };
-    let code = match service_key() {
-        Some(key) => call(reqwest::Method::POST, "/rest/v1/rpc/create_app_code", &key, Some(json!({ "p_user": profile.id, "p_app": f.app }))).await
-            .and_then(|v| v.as_str().map(String::from)),
-        None => None,
+    let Some(key) = service_key() else {
+        return view(&ctx, &f.app, None, Some("Serveur mal configuré : la variable SUPABASE_SERVICE_ROLE_KEY est absente.")).await;
     };
-    let error = code.is_none().then_some("Impossible de générer un code pour le moment.");
+    let code = call(reqwest::Method::POST, "/rest/v1/rpc/create_app_code", &key, Some(json!({ "p_user": profile.id, "p_app": f.app }))).await
+        .and_then(|v| v.as_str().map(String::from));
+    let error = code.is_none().then_some("Génération impossible : vérifie que la migration 17 est exécutée dans Supabase et que la clé SUPABASE_SERVICE_ROLE_KEY est valide.");
     view(&ctx, &f.app, code, error).await
 }
 
