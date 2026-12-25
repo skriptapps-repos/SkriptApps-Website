@@ -555,3 +555,4 @@ pub async fn help_tab(ctx: &Ctx) -> Markup {
         }
     }
 }
+

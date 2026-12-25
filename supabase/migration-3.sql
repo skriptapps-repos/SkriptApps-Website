@@ -10,3 +10,4 @@ grant delete on public.bug_reports to authenticated;
 
 
 
+

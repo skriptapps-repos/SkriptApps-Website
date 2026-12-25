@@ -39,3 +39,4 @@ end $$;
 
 revoke all on function public.create_app_code(uuid, text), public.redeem_app_code(text, text, text) from public, anon, authenticated;
 grant execute on function public.create_app_code(uuid, text), public.redeem_app_code(text, text, text) to service_role;
+

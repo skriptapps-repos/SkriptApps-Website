@@ -74,9 +74,9 @@ pub async fn create(Extension(ctx): Extension<Ctx>, Form(f): Form<NewCode>) -> R
 #[derive(Deserialize)]
 pub struct Login { app: String, code: String }
 
-fn refuse(status: StatusCode, message: &str) -> Response { (status, Json(json!({ "error": message }))).into_response() }
+pub(crate) fn refuse(status: StatusCode, message: &str) -> Response { (status, Json(json!({ "error": message }))).into_response() }
 
-fn session(v: &Value) -> Response {
+pub(crate) fn session(v: &Value) -> Response {
     Json(json!({ "access_token": v["access_token"], "refresh_token": v["refresh_token"], "expires_in": v["expires_in"],
         "user": { "id": v["user"]["id"], "email": v["user"]["email"] } })).into_response()
 }
@@ -101,11 +101,15 @@ pub struct Refresh { refresh_token: String }
 
 /// POST /api/app/refresh { refresh_token } → nouvelle session.
 pub async fn refresh(Json(r): Json<Refresh>) -> Response {
-    let body = json!({ "refresh_token": r.refresh_token });
-    match call(reqwest::Method::POST, "/auth/v1/token?grant_type=refresh_token", &SUPABASE_ANON_KEY, Some(body)).await {
-        Some(v) => session(&v),
-        None => refuse(StatusCode::UNAUTHORIZED, "Session expirée, reconnecte-toi"),
-    }
+    // 401 seulement si Supabase refuse le jeton : une panne passagère ne doit pas déconnecter l'application.
+    let sent = crate::sb::HTTP.request(reqwest::Method::POST, format!("{}/auth/v1/token?grant_type=refresh_token", *SUPABASE_URL))
+        .header("apikey", SUPABASE_ANON_KEY.as_str()).header("Authorization", format!("Bearer {}", *SUPABASE_ANON_KEY))
+        .json(&json!({ "refresh_token": r.refresh_token })).dispatch().await;
+    let unavailable = || refuse(StatusCode::SERVICE_UNAVAILABLE, "Service momentanément indisponible");
+    let Ok(res) = sent else { return unavailable() };
+    if matches!(res.status().as_u16(), 400 | 401 | 403) { return refuse(StatusCode::UNAUTHORIZED, "Session expirée, reconnecte-toi"); }
+    if !res.status().is_success() { return unavailable(); }
+    match res.json::<Value>().await { Ok(v) => session(&v), Err(_) => unavailable() }
 }
 
 const SCOPE: &str = "skript-quickdrop";
@@ -177,3 +181,4 @@ pub async fn turn(headers: HeaderMap) -> Response {
         .bearer_auth(secret).json(&json!({ "ttl": 3600 })).dispatch().await;
     match res { Ok(r) if r.status().is_success() => Json(r.json::<Value>().await.unwrap_or_default()).into_response(), _ => refuse(StatusCode::BAD_GATEWAY, "Relais indisponible") }
 }
+

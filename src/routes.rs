@@ -153,6 +153,14 @@ pub fn router() -> Router {
         .route("/connecter", get(crate::app_login::page).post(crate::app_login::create))
         .route("/api/app/login", post(crate::app_login::login))
         .route("/api/app/refresh", post(crate::app_login::refresh))
+        .route("/api/app/bug", post(crate::app_bug::submit))
+        .route("/api/app/password", post(crate::app_password::login))
+        .route("/api/app/signup", post(crate::app_password::signup))
+        .route("/api/app/sync", get(crate::app_sync::list).post(crate::app_sync::send).layer(axum::extract::DefaultBodyLimit::max(crate::app_sync::MAX)))
+        .route("/api/app/sync/:id", get(crate::app_sync::fetch).delete(crate::app_sync::remove))
+        .route("/api/app/friends", get(crate::app_share::friends))
+        .route("/api/app/transfers", get(crate::app_share::inbox).post(crate::app_share::send).layer(axum::extract::DefaultBodyLimit::max(crate::app_sync::MAX)))
+        .route("/api/app/transfers/:id", get(crate::app_share::fetch).delete(crate::app_share::remove))
         .route("/api/app/online", post(crate::app_login::online))
         .route("/api/app/turn", get(crate::app_login::turn))
         .route("/api/app/warnings", get(crate::app_login::warnings).post(crate::app_login::change_warning))
@@ -229,3 +237,4 @@ pub fn router() -> Router {
         .fallback(fallback)
         .layer(from_fn(session_layer))
 }
+

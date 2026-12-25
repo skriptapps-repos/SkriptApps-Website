@@ -62,3 +62,4 @@ Avant tout déploiement : `cargo generate-lockfile && cargo check`, corriger les
 - **Skript Draft** : ajout des versions 1.4.0 (6 déc. 2026) et 1.4.1 (16 déc. 2026) avec leurs notes de version complètes ; `data/changelog.json` est régénéré depuis `changelog.js` (date de la 1.0.0 : 1er nov. 2026).
 - **Liens de téléchargement** de toutes les versions (Seyes 1.0.0/1.1.0, Skript 1.2.0/1.2.1, Skript Draft 1.3.0 à 1.4.1) vers le dépôt `skriptapps-repos/SkriptDraft-Releases` (`RELEASES_REPO` dans `src/data.rs`).
 - Toujours **non compilé** : lancer `cargo generate-lockfile && cargo check` avant de déployer.
+

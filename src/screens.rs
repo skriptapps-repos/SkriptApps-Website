@@ -46,3 +46,4 @@ pub fn get_app_shots(slug: &str, kind: &str) -> Vec<Shot> {
     list(&format!("{slug}/{kind}"), &format!("/screenshots/{slug}/{kind}"))
 }
 
+

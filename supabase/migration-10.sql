@@ -78,3 +78,4 @@ grant insert, update, delete on public.announcements to authenticated;
 
 
 
+

@@ -16,3 +16,4 @@ begin
 end $$;
 revoke all on function public.qd_stats() from public, anon;
 grant execute on function public.qd_stats() to authenticated;
+

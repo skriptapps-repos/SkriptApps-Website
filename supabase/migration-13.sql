@@ -37,3 +37,4 @@ create policy "features_insert" on public.feature_requests for insert
     and not public.is_locked('app:' || app || ':ideas')
   );
 
+

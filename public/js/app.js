@@ -496,3 +496,4 @@ document.addEventListener('click', (e) => {
     delete box.dataset.busy;
   };
 });
+

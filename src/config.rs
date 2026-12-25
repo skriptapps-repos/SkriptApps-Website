@@ -50,3 +50,4 @@ pub fn site_url() -> String {
         None => "http://localhost:3000".to_string(),
     }
 }
+

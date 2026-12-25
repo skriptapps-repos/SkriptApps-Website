@@ -24,3 +24,4 @@ pub fn validate_password(p: &str) -> Option<String> {
     if missing.is_empty() { None } else { Some(format!("Mot de passe trop faible. Il manque : {}.", missing.join(", "))) }
 }
 
+

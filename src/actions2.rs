@@ -258,3 +258,4 @@ pub async fn delete_reported_content(Extension(ctx): Extension<Ctx>, Form(fd): F
     go("/admin?tab=reports", "ok", "Contenu supprimé et signalement traité.")
 }
 
+

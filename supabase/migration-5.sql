@@ -39,3 +39,4 @@ create index if not exists news_published_idx on public.news (is_published, publ
 
 
 
+

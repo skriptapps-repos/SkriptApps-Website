@@ -18,3 +18,4 @@ Le fichier `wrangler.toml` compile le site en WebAssembly, sert `public/` et pro
 - Ouvre l'adresse `*.workers.dev` fournie et teste avant de toucher au domaine.
 - Supabase → Authentication → URL Configuration : ajoute la nouvelle adresse (Site URL et Redirect URLs).
 - Domaine : Worker → Settings → Domains & Routes.
+

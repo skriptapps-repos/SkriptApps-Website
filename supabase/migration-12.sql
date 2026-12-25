@@ -36,3 +36,4 @@ create policy "bugs_insert" on public.bug_reports for insert
   );
 
 
+

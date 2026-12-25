@@ -360,3 +360,4 @@ pub async fn appeal(ctx: &Ctx, q: &Q) -> Response {
     render(ctx, Page::titled("Contester mon bannissement", body)).await
 }
 
+

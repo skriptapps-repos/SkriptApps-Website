@@ -520,3 +520,4 @@ pub async fn app_changelogs(ctx: &Ctx, slug: &str) -> Response {
     app_shell(ctx, slug, Some("Changelogs".into()), None, inner, &app).await
 }
 
+

@@ -36,3 +36,4 @@ strip = true
 
 [build-dependencies]
 syn = { version = "2", features = ["full"] } # unifie les fonctionnalités avec les macros de worker (côté hôte)
+

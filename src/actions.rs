@@ -25,7 +25,7 @@ pub fn s(fd: &Fd, k: &str, max: usize) -> String { str_field(fd, k, max) }
 macro_rules! req { ($e:expr) => { match $e.await { Ok(p) => p, Err(r) => return r } }; }
 pub(crate) use req;
 
-fn fr_auth_error(message: Option<&str>) -> String {
+pub(crate) fn fr_auth_error(message: Option<&str>) -> String {
     let m = message.unwrap_or("").to_lowercase();
     let c = |x: &str| m.contains(x);
     if c("invalid login") { "E-mail ou mot de passe incorrect.".into() }
@@ -49,11 +49,11 @@ pub const BUG_STATUSES: [&str; 4] = ["open", "in_progress", "resolved", "closed"
 pub const FEATURE_STATUSES: [&str; 5] = ["under_review", "planned", "in_progress", "completed", "declined"];
 pub const VISIBILITIES: [&str; 3] = ["public", "friends", "private"];
 
-async fn username_taken(ctx: &Ctx, name: &str) -> bool {
+pub(crate) async fn username_taken(ctx: &Ctx, name: &str) -> bool {
     let r = supabase_fetch(ctx, "/rest/v1/rpc/username_taken", Opts::post_anon(json!({ "name": name }))).await;
     r.ok && r.data == Some(Value::Bool(true))
 }
-fn jstr<'a>(v: &'a Value, k: &str) -> Option<&'a str> { v.get(k).and_then(|x| x.as_str()).filter(|x| !x.is_empty()) }
+pub(crate) fn jstr<'a>(v: &'a Value, k: &str) -> Option<&'a str> { v.get(k).and_then(|x| x.as_str()).filter(|x| !x.is_empty()) }
 fn start_session(ctx: &Ctx, d: &Value) { ctx.set_session(jstr(d, "access_token").unwrap_or(""), jstr(d, "refresh_token").unwrap_or(""), d.get("expires_in").and_then(|v| v.as_i64()).unwrap_or(3600)); }
 
 pub async fn login(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> Response {
@@ -794,3 +794,4 @@ pub async fn delete_warning(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) 
     if !res.ok { return go("/admin?tab=warnings", "error", &format!("Suppression impossible : {}", rerr(&res))); }
     go("/admin?tab=warnings", "ok", "Avertissement supprimé.")
 }
+

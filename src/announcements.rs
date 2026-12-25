@@ -61,3 +61,4 @@ pub fn warnings_block(list: &[Warning]) -> Markup {
         }
     }
 }
+
