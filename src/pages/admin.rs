@@ -277,7 +277,7 @@ async fn changelogs_tab(ctx: &Ctx, app_f: &str) -> Markup {
                             span { (fmt_date_time(Some(&jv(c, "published_at")))) }
                         }
                         h4 { (jv(c, "title")) }
-                        details class="ac-edit" {
+                        details class="ac-edit" data-anim-details {
                             summary { "Modifier cette version" }
                             form action="/actions/update-changelog" method="post" class="ac-form" style="margin-top:.6rem" {
                                 input type="hidden" name="id" value=(jv(c, "id"));

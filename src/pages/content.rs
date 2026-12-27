@@ -131,8 +131,8 @@ pub async fn roadmap(ctx: &Ctx, q: &Q) -> Response {
                                     form action="/actions/vote-feature" method="post" { (hid("feature_id", &id)) (hid("value", "1")) button type="submit" class=(format!("ac-vote{}", if v == 1 { " on" } else { "" })) aria-pressed=(if v == 1 { "true" } else { "false" }) aria-label="Voter pour" { span aria-hidden="true" { "▲" } b { (jn(f, "votes_up")) } } }
                                     form action="/actions/vote-feature" method="post" { (hid("feature_id", &id)) (hid("value", "-1")) button type="submit" class=(format!("ac-vote down{}", if v == -1 { " on" } else { "" })) aria-pressed=(if v == -1 { "true" } else { "false" }) aria-label="Voter contre" { span aria-hidden="true" { "▼" } b { (jn(f, "votes_down")) } } }
                                 } @else {
-                                    a href="/login?next=/roadmap" class="ac-vote" aria-label="Se connecter pour voter" { span aria-hidden="true" { "▲" } b { (jn(f, "votes_up")) } }
-                                    a href="/login?next=/roadmap" class="ac-vote down" aria-label="Se connecter pour voter" { span aria-hidden="true" { "▼" } b { (jn(f, "votes_down")) } }
+                                    a href="/login?next=/roadmap" class="ac-vote is-guest" aria-label="Se connecter pour voter" { span aria-hidden="true" { "▲" } b { (jn(f, "votes_up")) } }
+                                    a href="/login?next=/roadmap" class="ac-vote down is-guest" aria-label="Se connecter pour voter" { span aria-hidden="true" { "▼" } b { (jn(f, "votes_down")) } }
                                 }
                             }
                             div class="grow" {
@@ -188,7 +188,11 @@ pub async fn changelogs(ctx: &Ctx, q: &Q) -> Response {
                 aside class="ac-card vip" role="note" {
                     h3 { "Zone Bêta-Testeur" }
                     p {
-                        @if !beta.is_empty() { (format!("{} version{} bêta disponible{}, la dernière étant la v{}.", beta.len(), if beta.len() > 1 { "s" } else { "" }, if beta.len() > 1 { "s" } else { "" }, jv(&beta[0], "version"))) }
+                        @if !beta.is_empty() {
+                            @let s = if beta.len() > 1 { "s" } else { "" };
+                            @let name = get_logiciel_by_slug(&row_app(&beta[0])).map(|a| a.nom.clone()).unwrap_or_else(|| row_app(&beta[0]));
+                            (format!("{} version{s} bêta disponible{s}, la dernière étant {name} v{}.", beta.len(), jv(&beta[0], "version")))
+                        }
                         @else { "Aucune version bêta publiée pour l’instant." }
                         " " a href="/dashboard#beta" class="ac-underline" { "Ouvrir la zone Bêta-Testeur" }
                     }

@@ -143,7 +143,7 @@ pub async fn settings_tab(ctx: &Ctx) -> Markup {
                     }
                 } }
                 h3 class="lock-h" { "Restrictions propres à chaque application (" (active_apps) " active" (if active_apps > 1 { "s" } else { "" }) ")" }
-                p class="muted small" { "Déplie une application pour bloquer uniquement ses rapports de bug, ses idées ou ses téléchargements. Les restrictions de toute la suite ci-dessus s’y ajoutent." }
+                p class="muted small" { "Déplie une application pour bloquer uniquement ses rapports de bug, ses idées, ses téléchargements ou les fonctions internes du logiciel. Les restrictions de toute la suite ci-dessus s’y ajoutent." }
                 div class="lock-apps" {
                     @for a in &apps {
                         @let n = APP_LOCK_DEFS.iter().filter(|d| on_of(&app_lock_key(&a.slug, d.0))).count();
@@ -173,17 +173,24 @@ pub async fn settings_tab(ctx: &Ctx) -> Markup {
 }
 
 // ---------------------------------------------------------------- Annonces
+fn announce_scope_opts() -> Vec<(String, String)> {
+    let mut o = vec![("all".to_string(), "Site et applications".to_string()), ("site".to_string(), "Site internet uniquement".to_string())];
+    o.extend(crate::data::get_all_logiciels().iter().map(|a| (a.slug.clone(), a.nom.clone())));
+    o
+}
+
 pub async fn announcements_tab(ctx: &Ctx) -> Markup {
     let res = rest(ctx, "/announcements?select=*&order=created_at.desc&limit=100", Opts::default()).await;
     let items = res.rows::<Value>();
     let now = now_ms();
     let levels = opts(&ANNOUNCE_LEVELS);
     let audiences = opts(&ANNOUNCE_AUDIENCES);
+    let scopes = announce_scope_opts();
     let units = opts(&BAN_UNITS.iter().copied().filter(|u| u.0 != "years").collect::<Vec<_>>());
     html! {
         section class="ac-card" {
             h2 { "Publier une annonce" }
-            p class="muted small" { "L’annonce s’affiche tout en haut du site pendant la durée choisie : verte (faible), jaune (modérée), rouge (grave, non masquable) ou violette (annonce spéciale). Tu peux la réserver à un rôle précis : Administrateurs, Modérateurs, Bêta-testeurs, ou Tout le monde." }
+            p class="muted small" { "L’annonce s’affiche tout en haut du site et/ou dans les applications, selon « Où afficher », pendant la durée choisie ou jusqu’à une date précise : verte (faible), jaune (modérée), rouge (grave, non masquable) ou violette (annonce spéciale). Tu peux la réserver à un rôle précis : Administrateurs, Modérateurs, Bêta-testeurs, ou Tout le monde." }
             form action="/actions/create-announcement" method="post" class="ac-form" {
                 div class="ac-row-split" {
                     label class="ac-field" { span { "Titre (facultatif)" } input class="ac-input" name="title" maxlength="120" placeholder="Maintenance prévue"; }
@@ -191,12 +198,15 @@ pub async fn announcements_tab(ctx: &Ctx) -> Markup {
                 }
                 div class="ac-row-split" {
                     div class="ac-field" { span { "Visible par" } (select("audience", &audiences, "all", "Choisir…", false, "")) }
+                    div class="ac-field" { span { "Où afficher" } (select("scope", &scopes, "all", "Choisir…", false, "")) }
                 }
                 label class="ac-field" { span { "Message" } textarea class="ac-input" name="message" minlength="3" maxlength="600" required style="min-height:80px" {} }
                 div class="ac-row-split" {
                     label class="ac-field" { span { "Durée d’affichage" } input class="ac-input" type="number" name="amount" min="1" max="1000" value="1"; }
                     div class="ac-field" { span { "Unité" } (select("unit", &units, "days", "Choisir…", false, "")) }
                 }
+                label class="ac-field" { span { "Ou disparaître à une date précise (facultatif, heure de Paris)" } input class="ac-input" type="datetime-local" name="ends_at"; }
+                p class="muted small" { "Une date future remplace la durée ci-dessus." }
                 div { button type="submit" class="btn btn-primary" { "Publier l’annonce" } }
             }
         }
@@ -206,11 +216,13 @@ pub async fn announcements_tab(ctx: &Ctx) -> Markup {
                 div class="ac-list" { @for a in &items {
                     @let lvl = jv(a, "level");
                     @let aud = { let v = jv(a, "audience"); if v.is_empty() { "all".to_string() } else { v } };
+                    @let scope = { let v = jv(a, "scope"); if v.is_empty() { "all".to_string() } else { v } };
                     @let active = ms(&jv(a, "starts_at")) <= now && ms(&jv(a, "ends_at")) > now;
                     article class="ac-item" {
                         div class="ac-meta" {
                             (pill(match lvl.as_str() { "low" => "ok", "medium" => "warn", "special" => "violet", _ => "err" }, html! { (match lvl.as_str() { "low" => "Faible", "medium" => "Modérée", "special" => "Spéciale", _ => "Grave" }) }))
                             (pill("info", html! { (ANNOUNCE_AUDIENCES.iter().find(|x| x.0 == aud.as_str()).map(|x| x.1).unwrap_or("Tout le monde")) }))
+                            (pill("violet", html! { (scopes.iter().find(|x| x.0 == scope).map(|x| x.1.as_str()).unwrap_or(scope.as_str())) }))
                             (pill(if active { "ok" } else { "neutral" }, html! { (if active { "Affichée" } else { "Terminée" }) }))
                             span { "jusqu’au " (fmt_date_time(Some(&jv(a, "ends_at")))) }
                         }
@@ -224,6 +236,7 @@ pub async fn announcements_tab(ctx: &Ctx) -> Markup {
                                     label class="ac-field" { span { "Titre" } input class="ac-input" name="title" value=(jv(a, "title")) maxlength="120"; }
                                     div class="ac-field" { span { "Importance" } (select("level", &levels, &lvl, "Choisir…", false, "")) }
                                     div class="ac-field" { span { "Visible par" } (select("audience", &audiences, &aud, "Choisir…", false, "")) }
+                                    div class="ac-field" { span { "Où afficher" } (select("scope", &scopes, &scope, "Choisir…", false, "")) }
                                     label class="ac-field" { span { "Fin de l’affichage" } input class="ac-input" type="datetime-local" name="ends_at" value=(to_input_date_time(&jv(a, "ends_at"))) required; }
                                 }
                                 label class="ac-field" { span { "Message" } textarea class="ac-input" name="message" minlength="3" maxlength="600" required style="min-height:80px" { (jv(a, "message")) } }

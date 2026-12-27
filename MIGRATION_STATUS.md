@@ -63,3 +63,9 @@ Avant tout déploiement : `cargo generate-lockfile && cargo check`, corriger les
 - **Liens de téléchargement** de toutes les versions (Seyes 1.0.0/1.1.0, Skript 1.2.0/1.2.1, Skript Draft 1.3.0 à 1.4.1) vers le dépôt `skriptapps-repos/SkriptDraft-Releases` (`RELEASES_REPO` dans `src/data.rs`).
 - Toujours **non compilé** : lancer `cargo generate-lockfile && cargo check` avant de déployer.
 
+## Version 4.6
+- **Migration `supabase/migration-23.sql`, à exécuter avant le déploiement** : droits manquants sync/amis (migrations 21 et 22), `my_friends()` sans pseudo NULL, colonne `announcements.scope`.
+- Contrôle à distance : 5 restrictions `feat_*` par application et route `GET /api/app/status/:slug`.
+- Annonces : choix « Où afficher » et date précise de disparition.
+- Badges violets « Nouveau » / « Mise à jour » pendant 3 jours.
+- Ergonomie : footer « Idées », nom de l’application dans la zone Bêta-Testeur, animation « Modifier cette version », vote sans compte, restrictions sur téléphone.

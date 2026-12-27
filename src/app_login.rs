@@ -4,9 +4,9 @@ use crate::act::require_profile;
 use crate::config::{env, SUPABASE_ANON_KEY, SUPABASE_URL};
 use crate::ctx::Ctx;
 use crate::data::get_logiciel_by_slug;
-use crate::format::enc;
+use crate::format::{enc, ms, now_ms};
 use crate::ui::{render, Page};
-use axum::extract::{Extension, Form, Query};
+use axum::extract::{Extension, Form, Path, Query};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Redirect, Response};
 use axum::Json;
@@ -126,6 +126,36 @@ async fn rest_as(method: reqwest::Method, path: &str, token: &str, body: Option<
 
 fn bearer(h: &HeaderMap) -> &str {
     h.get("authorization").and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer ")).unwrap_or(&SUPABASE_ANON_KEY)
+}
+
+/// GET /api/app/status/:slug : fonctions bloquées, avertissements et annonces d'une application.
+/// Les lectures utilisent la clé publique (un jeton expiré ne doit rien masquer) ; le jeton ne sert qu'à reconnaître un admin.
+pub async fn app_status(Path(slug): Path<String>, headers: HeaderMap) -> Response {
+    // le slug est validé avant d'entrer dans les requêtes
+    if get_logiciel_by_slug(&slug).is_none() { return refuse(StatusCode::NOT_FOUND, "Application inconnue"); }
+    let prefix = crate::locks::app_lock_key(&slug, "");
+    let locks_q = format!("/site_settings?select=key&enabled=eq.true&key=like.{prefix}feat_*");
+    let warnings_q = format!("/site_warnings?select=id,scope,title,description,level,starts_at,ends_at&scope=in.(site,{slug})&order=created_at.desc&limit=50");
+    let news_q = format!("/announcements?select=id,scope,audience,title,message,level,starts_at,ends_at&scope=in.(all,{slug})&order=created_at.desc&limit=50");
+    let anon: &str = &SUPABASE_ANON_KEY;
+    let token = bearer(&headers);
+    let (locks, warnings, news, admin) = tokio::join!(
+        rest_as(reqwest::Method::GET, &locks_q, anon, None),
+        rest_as(reqwest::Method::GET, &warnings_q, anon, None),
+        rest_as(reqwest::Method::GET, &news_q, anon, None),
+        async { token != anon && rest_as(reqwest::Method::POST, "/rpc/is_admin", token, Some(json!({}))).await == Some(Value::Bool(true)) },
+    );
+    // en cas d'échec, mieux vaut une erreur qu'une fausse réponse « rien n'est bloqué »
+    let (Some(Value::Array(locks)), Some(Value::Array(warnings)), Some(Value::Array(news))) = (locks, warnings, news) else {
+        return refuse(StatusCode::BAD_GATEWAY, "Lecture impossible");
+    };
+    let now = now_ms();
+    let active = |v: &Value| ms(v["starts_at"].as_str().unwrap_or("")) <= now && ms(v["ends_at"].as_str().unwrap_or("")) > now;
+    let locked: Vec<&str> = locks.iter().filter_map(|l| l["key"].as_str()?.strip_prefix(prefix.as_str())).collect();
+    let warnings: Vec<&Value> = warnings.iter().filter(|w| active(w)).collect();
+    // une annonce réservée à un rôle ne part pas vers tout le monde
+    let news: Vec<&Value> = news.iter().filter(|a| active(a) && match a["audience"].as_str().unwrap_or("") { "" | "all" => true, "admin" => admin, _ => false }).collect();
+    Json(json!({ "app": slug, "locked_features": locked, "warnings": warnings, "announcements": news, "admin": admin })).into_response()
 }
 
 /// GET /api/app/warnings : avertissements de QuickDrop ; `admin` indique si le jeton est celui d'un admin.

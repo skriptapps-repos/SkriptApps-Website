@@ -9,7 +9,8 @@ pub async fn get_active_announcements(ctx: &Ctx, role: Option<&str>) -> Vec<Anno
     let now = now_ms();
     let rank = |l: &str| match l { "high" => 0, "special" => 1, "medium" => 2, _ => 3 };
     let visible = |aud: &str| aud.is_empty() || aud == "all" || role == Some(aud);
-    let mut v: Vec<Announcement> = r.rows::<Announcement>().into_iter().filter(|a| ms(&a.starts_at) <= now && ms(&a.ends_at) > now && visible(&a.audience)).collect();
+    let mut v: Vec<Announcement> = r.rows::<Announcement>().into_iter()
+        .filter(|a| ms(&a.starts_at) <= now && ms(&a.ends_at) > now && visible(&a.audience) && matches!(a.scope.as_str(), "" | "all" | "site")).collect();
     v.sort_by_key(|a| rank(&a.level));
     v
 }

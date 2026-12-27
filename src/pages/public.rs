@@ -120,7 +120,7 @@ pub fn theme_style(a: &Logiciel) -> String {
 }
 
 fn status_badge(app: &LiveApp) -> Markup {
-    html! { @if app.released() { span class="badge current-ver" { "Disponible" } } @else if app.is_beta() { span class="badge beta-badge" { "Bêta" } } @else { span class="badge soon-badge" { "Pas encore sortie" } } }
+    html! { @if let Some(b) = app.fresh_label() { span class="badge beta-badge" { (b) } } @else if app.released() { span class="badge current-ver" { "Disponible" } } @else if app.is_beta() { span class="badge beta-badge" { "Bêta" } } @else { span class="badge soon-badge" { "Pas encore sortie" } } }
 }
 
 /// Carte d'une application (accueil et catalogue)
@@ -317,6 +317,7 @@ async fn app_shell(ctx: &Ctx, slug: &str, title: Option<String>, desc: Option<St
                         h1 { span class="brand-name big" { (app.nom) } }
                         p class="muted" { (app.slogan) }
                     }
+                    @if let Some(b) = app.fresh_label() { span class="badge beta-badge" { (b) } }
                     @if app.released() { span class="badge current-ver" { "Dernière version : v" (app.version) } } @else if app.is_beta() { span class="badge beta-badge" { "Bêta" } } @else { span class="badge soon-badge" { "Pas encore sortie" } }
                 }
                 div class="badges" {

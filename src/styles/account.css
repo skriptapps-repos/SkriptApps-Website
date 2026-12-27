@@ -93,11 +93,20 @@ main, .site > .foot { width: 100%; max-width: 1080px; margin-inline: auto; }
   transition: color .2s, border-color .2s, transform .15s, box-shadow .2s;
 }
 .ac-wrap .btn:hover, .ac-wrap .btn:focus-visible,
-.ac-wrap .ac-tab:hover, .ac-wrap .ac-vote:hover:not(:disabled), .ac-wrap .ac-heart:hover,
+.ac-wrap .ac-tab:hover, .ac-wrap .ac-vote:hover:not(:disabled):not(.is-guest), .ac-wrap .ac-heart:hover,
 .ac-wrap .ac-coll-btn:hover {
   color: #fff !important; border-color: transparent;
   background: linear-gradient(90deg, #7c3aed, #ec4899, #f59e0b, #ec4899, #7c3aed);
   background-size: 300% 100%; animation: ac-flow 2.4s linear infinite;
+}
+/* vote sans compte : le lien ne reste jamais coloré (focus, appui, retour arrière) */
+.ac-wrap .ac-vote.is-guest:focus, .ac-wrap .ac-vote.is-guest:active { color: inherit; background: transparent; animation: none; }
+@media (hover: hover) {
+  .ac-wrap .ac-vote.is-guest:hover {
+    color: #fff; border-color: transparent;
+    background: linear-gradient(90deg, #7c3aed, #ec4899, #f59e0b, #ec4899, #7c3aed);
+    background-size: 300% 100%; animation: ac-flow 2.4s linear infinite;
+  }
 }
 .ac-wrap .btn.ac-btn-danger:hover {
   background: linear-gradient(90deg, #dc2626, #f97316, #dc2626); background-size: 300% 100%;
@@ -393,6 +402,12 @@ fieldset.ac-pc { min-inline-size: 0; box-sizing: border-box; }
 .ac-lock.on { border-color: color-mix(in srgb, #dc2626 55%, transparent); background: color-mix(in srgb, #dc2626 7%, transparent); }
 .ac-lock-top { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .ac-lock-top input { width: 1.15rem; height: 1.15rem; accent-color: #dc2626; }
+@media (max-width: 640px) {
+  .ac-lock-top { flex-wrap: nowrap; align-items: flex-start; }
+  .ac-lock-top input { flex: none; margin: .1rem 0 0; }
+  .ac-lock-top b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .ac-lock-top .ac-pill { flex: none; white-space: nowrap; }
+}
 
 @keyframes ac-modal-in { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
 .ac-modal-backdrop { position: fixed; inset: 0; z-index: 950; display: grid; place-items: center; padding: 1rem; background: rgba(0, 0, 0, .55); animation: ac-fade-in .25s ease both; }

@@ -205,7 +205,7 @@
             var cl = el("li"); var ca = el("a", "", { href: c.href });
             var im = el("img", "", { src: c.icon, alt: "", width: "26", height: "26", loading: "lazy" });
             ca.appendChild(im); ca.appendChild(document.createTextNode(c.label));
-            if (c.soon || c.beta) { var sm = el("small"); sm.textContent = c.beta ? "Bêta" : "Bientôt"; if (c.beta) sm.className = "mnav-beta"; ca.appendChild(sm); }
+            if (c.badge || c.soon) { var sm = el("small"); sm.textContent = c.badge || "Bientôt"; if (c.badge) sm.className = "mnav-beta"; ca.appendChild(sm); }
             cl.appendChild(ca); sub.appendChild(cl);
           });
           li.appendChild(sub);
@@ -255,6 +255,12 @@
       }
     }
     btn.addEventListener("click", function () { setOpen(!open); });
+  });
+
+  /* ---------- retour arrière (bfcache) : un lien de vote visiteur ne doit pas rester « activé » ---------- */
+  window.addEventListener("pageshow", function () {
+    var a = document.activeElement;
+    if (a && a.classList && a.classList.contains("is-guest")) a.blur();
   });
 
   /* ---------- <details data-anim-details> : ouverture et fermeture en glissement + fondu ---------- */

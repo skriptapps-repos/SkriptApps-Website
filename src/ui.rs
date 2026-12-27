@@ -77,7 +77,7 @@ pub fn style_i(i: usize) -> String { format!("--i:{i}") }
 
 // ---------------------------------------------------------------- navigation
 #[derive(Clone)]
-pub struct NavChild { pub href: String, pub label: String, pub icon: String, pub soon: bool, pub beta: bool, pub cat: String }
+pub struct NavChild { pub href: String, pub label: String, pub icon: String, pub soon: bool, pub beta: bool, pub badge: Option<&'static str>, pub cat: String }
 #[derive(Clone)]
 pub struct NavItem { pub href: String, pub label: String, pub exact: bool, pub disabled: bool, pub notice: String, pub menu: bool, pub prefixes: Vec<String>, pub children: Vec<NavChild> }
 impl NavItem {
@@ -113,7 +113,7 @@ pub fn tab_bar(items: &[NavItem], label: &str, path: &str) -> Markup {
 
 fn json_items(items: &[NavItem]) -> String {
     serde_json::Value::Array(items.iter().map(|i| serde_json::json!({ "href": i.href, "label": i.label, "exact": i.exact, "disabled": i.disabled, "notice": i.notice, "prefixes": i.prefixes,
-        "children": i.children.iter().map(|c| serde_json::json!({ "href": c.href, "label": c.label, "icon": c.icon, "soon": c.soon, "beta": c.beta, "cat": c.cat })).collect::<Vec<_>>() })).collect()).to_string()
+        "children": i.children.iter().map(|c| serde_json::json!({ "href": c.href, "label": c.label, "icon": c.icon, "soon": c.soon, "beta": c.beta, "badge": c.badge, "cat": c.cat })).collect::<Vec<_>>() })).collect()).to_string()
 }
 fn json_actions(a: &[NavAction]) -> String {
     serde_json::Value::Array(a.iter().map(|x| serde_json::json!({ "href": x.href, "label": x.label, "kind": x.kind, "locked": x.locked })).collect()).to_string()
@@ -142,7 +142,7 @@ fn apps_menu(apps: &[LiveApp]) -> Markup {
                             a class="am-item" href=(format!("/{}", a.slug)) style=(format!("--app:{}", a.couleurs.accent)) {
                                 (app_icon(a, "am-ico", None))
                                 span class="am-txt" { span class="am-name" { (a.court) } span class="am-eq" { (a.equivalent) } }
-                                @if a.released() { span class="am-tag ok" { "Disponible" } } @else if a.is_beta() { span class="am-tag beta" { "Bêta" } } @else { span class="am-tag" { "Bientôt" } }
+                                @if let Some(b) = a.fresh_label() { span class="am-tag beta" { (b) } } @else if a.released() { span class="am-tag ok" { "Disponible" } } @else if a.is_beta() { span class="am-tag beta" { "Bêta" } } @else { span class="am-tag" { "Bientôt" } }
                             }
                         }
                     }
@@ -175,6 +175,7 @@ async fn topbar(ctx: &Ctx, path: &str) -> Markup {
     apps_item.menu = true;
     apps_item.prefixes = vec!["/skript-".to_string()];
     apps_item.children = apps.iter().map(|a| NavChild { href: format!("/{}", a.slug), label: a.nom.clone(), icon: a.icon_src(), soon: !a.released() && !a.is_beta(), beta: a.is_beta(),
+        badge: a.fresh_label().or_else(|| a.is_beta().then_some("Bêta")),
         cat: CATEGORIES.iter().find(|c| c.id == a.categorie).map(|c| c.nom.to_string()).unwrap_or_default() }).collect();
     let mut items = vec![NavItem::new("/", "Accueil").exact(), apps_item];
     items.push(NavItem::new("/changelogs", "Changelogs"));
@@ -313,7 +314,7 @@ pub async fn render(ctx: &Ctx, page: Page) -> Response {
                                 a href="/apps" { "Applications" }
                                 a href="/changelogs" { "Changelogs" }
                                 a href="/news" { "Actualités" }
-                                a href="/roadmap" { "Idées et roadmap" }
+                                a href="/roadmap" { "Idées" }
                                 a href="/help" { "Aide" }
                                 a href="/bug" { "Signaler un bug" }
                             }

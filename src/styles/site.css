@@ -313,9 +313,16 @@ html[data-mode='dark'] .app-themed .app-head::before, html[data-mode='amoled'] .
 .lock-app > summary { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; list-style: none; }
 .lock-app > summary::-webkit-details-marker { display: none; }
 .lock-app[open] > summary { border-bottom: 1px solid var(--line); }
-.lock-app > .ac-list { padding: 10px 12px 12px; }
+.lock-app .ac-list { padding: 10px 12px 12px; }
 .lock-app.has-on { border-color: color-mix(in srgb, #dc2626 45%, var(--line)); }
 .lock-ico { width: 28px; height: 28px; border-radius: 8px; flex: none; }
+@media (max-width: 640px) {
+  .lock-app { min-width: 0; }
+  .lock-app > summary { flex-wrap: wrap; row-gap: 6px; }
+  .lock-app > summary > b { flex: 1 1 calc(100% - 38px); min-width: 0; overflow-wrap: anywhere; }
+  .lock-app > summary > .grow { display: none; }
+  .lock-app > summary > span { white-space: nowrap; }
+}
 
 :root { --suite-a: #7c3aed; --suite-b: #ec4899; }
 

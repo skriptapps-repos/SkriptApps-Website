@@ -60,6 +60,8 @@ pub struct Announcement {
     #[serde(default)] pub message: String,
     #[serde(default)] pub level: String,
     #[serde(default)] pub audience: String,
+    /// "all" (site et applications), "site" ou le slug d'une application
+    #[serde(default)] pub scope: String,
     #[serde(default)] pub starts_at: String,
     #[serde(default)] pub ends_at: String,
 }

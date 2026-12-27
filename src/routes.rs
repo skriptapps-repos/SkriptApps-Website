@@ -151,6 +151,7 @@ pub fn router() -> Router {
         .route("/api/keep-alive", get(keep_alive))
         .route("/api/version/:app", get(app_version))
         .route("/connecter", get(crate::app_login::page).post(crate::app_login::create))
+        .route("/api/app/status/:slug", get(crate::app_login::app_status))
         .route("/api/app/login", post(crate::app_login::login))
         .route("/api/app/refresh", post(crate::app_login::refresh))
         .route("/api/app/bug", post(crate::app_bug::submit))

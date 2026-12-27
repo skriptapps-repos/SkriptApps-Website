@@ -1,7 +1,7 @@
 //! Port de src/lib/app-data.ts : fusion des versions statiques et des versions stables publiées dans Supabase
 use crate::ctx::Ctx;
 use crate::data::{self, FileRef, Logiciel, Section, Version, DB_APP_SLUG, REPO};
-use crate::format::{fmt_release_iso, ms};
+use crate::format::{fmt_release_iso, ms, now_ms};
 use crate::sb::{rest, supabase_fetch, Opts, StableChangelog};
 use crate::screens::get_screenshots;
 use std::cmp::Ordering;
@@ -20,12 +20,25 @@ pub struct LiveApp {
     pub os_list: Vec<String>,
     /// date de publication (ms) de la dernière version stable, 0 si aucune
     pub released_ms: i64,
+    /// date (ms) de la plus ancienne version stable, 0 si aucune
+    pub first_released_ms: i64,
 }
+
+/// durée d’affichage des badges « Nouveau » et « Mise à jour »
+const FRESH_MS: i64 = 3 * 86_400_000;
 impl LiveApp {
     /// L'application est « sortie » dès qu'au moins une version stable est publiée (badge vert « Disponible »)
     pub fn released(&self) -> bool { !self.versions.is_empty() }
     /// Pas encore de version stable, mais une bêta est publiée (badge violet « Bêta »)
     pub fn is_beta(&self) -> bool { !self.released() && self.has_beta }
+    /// première version stable sortie depuis 3 jours au plus
+    pub fn is_new(&self) -> bool { self.released() && self.first_released_ms > 0 && (now_ms() - self.first_released_ms) <= FRESH_MS }
+    /// nouvelle version stable (hors première) sortie depuis 3 jours au plus
+    pub fn is_updated(&self) -> bool { self.released() && !self.is_new() && self.released_ms > 0 && (now_ms() - self.released_ms) <= FRESH_MS }
+    /// texte du badge violet temporaire
+    pub fn fresh_label(&self) -> Option<&'static str> {
+        if self.is_new() { Some("Nouveau") } else if self.is_updated() { Some("Mise à jour") } else { None }
+    }
 }
 impl std::ops::Deref for LiveApp { type Target = Logiciel; fn deref(&self) -> &Logiciel { self.base } }
 
@@ -131,6 +144,7 @@ pub async fn get_app_live(ctx: &Ctx, slug: &str) -> Option<LiveApp> {
     // tri stable (Array.prototype.sort) : date décroissante, puis numéro de version décroissant
     items.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| cmp_version(&b.1.version, &a.1.version)));
     let released_ms = items.first().map(|x| x.0).unwrap_or(0);
+    let first_released_ms = items.last().map(|x| x.0).unwrap_or(0);
     let os_list: Vec<String> = items.first().map(|x| x.1.oses()).filter(|o| !o.is_empty()).unwrap_or_else(|| base.plateformes.clone());
     let has_beta = fetch_beta_apps(ctx).await.iter().any(|a| a == &base.slug);
     let versions: Vec<Version> = items.into_iter().map(|x| x.1).collect();
@@ -143,7 +157,7 @@ pub async fn get_app_live(ctx: &Ctx, slug: &str) -> Option<LiveApp> {
         base, version: first.as_ref().map(|v| v.version.clone()).unwrap_or_default(), date_version: first.as_ref().map(|v| v.date.clone()).unwrap_or_default(),
         screenshots_version: shots_version,
         github_url: if !base.github_url.is_empty() { base.github_url.clone() } else if slug == DB_APP_SLUG { REPO.into() } else { String::new() }, versions,
-        has_beta, released_ms, os_list,
+        has_beta, released_ms, first_released_ms, os_list,
     })
 }
 

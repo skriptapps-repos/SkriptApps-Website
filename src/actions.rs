@@ -696,6 +696,12 @@ pub async fn save_app_config(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>)
 const LEVELS: [&str; 4] = ["low", "medium", "high", "special"];
 const AUDIENCES: [&str; 4] = ["admin", "moderator", "beta", "all"];
 
+/// « Où afficher » : tout, le site seul, ou une application connue
+fn announcement_scope(fd: &Fd) -> Option<String> {
+    let v = s(fd, "scope", 60);
+    (v == "all" || v == "site" || crate::data::get_logiciel_by_slug(&v).is_some()).then_some(v)
+}
+
 pub async fn create_announcement(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> Response {
     let admin = req!(require_admin(&ctx));
     let title = s(&fd, "title", 120);
@@ -709,13 +715,21 @@ pub async fn create_announcement(Extension(ctx): Extension<Ctx>, Form(fd): Form<
     if jlen(&message) < 3 { return go(back, "error", "Écris le texte de l’annonce."); }
     let Some(level) = level else { return go(back, "error", "Choisis une importance.") };
     let Some(audience) = audience else { return go(back, "error", "Choisis à qui la bannière s’adresse.") };
-    if !amount.is_finite() || amount < 1.0 || amount > 1000.0 { return go(back, "error", "Durée invalide (1 à 1000)."); }
-    let a = amount as i64;
+    let Some(scope) = announcement_scope(&fd) else { return go(back, "error", "Choisis où afficher l’annonce.") };
     let now = Utc::now();
-    let end = match unit.as_str() { "hours" => now + Duration::hours(a), "days" => now + Duration::days(a), "weeks" => now + Duration::days(7 * a), "months" => add_calendar(now, a), _ => return go(back, "error", "Unité de durée invalide.") };
-    let res = rest(&ctx, "/announcements", Opts { method: Some("POST"), body: Some(json!({ "title": title, "message": message, "level": level, "audience": audience, "starts_at": iso(now), "ends_at": iso(end), "created_by": admin.id })), prefer: Some("return=minimal".into()), ..Default::default() }).await;
+    // une date précise et future est prioritaire sur la durée
+    let until = crate::format::paris_local_to_iso(&s(&fd, "ends_at", 40)).filter(|d| crate::format::ms(d) > now.timestamp_millis());
+    let ends_at = match until {
+        Some(d) => d,
+        None => {
+            if !amount.is_finite() || amount < 1.0 || amount > 1000.0 { return go(back, "error", "Durée invalide (1 à 1000)."); }
+            let a = amount as i64;
+            iso(match unit.as_str() { "hours" => now + Duration::hours(a), "days" => now + Duration::days(a), "weeks" => now + Duration::days(7 * a), "months" => add_calendar(now, a), _ => return go(back, "error", "Unité de durée invalide.") })
+        }
+    };
+    let res = rest(&ctx, "/announcements", Opts { method: Some("POST"), body: Some(json!({ "title": title, "message": message, "level": level, "audience": audience, "scope": scope, "starts_at": iso(now), "ends_at": ends_at, "created_by": admin.id })), prefer: Some("return=minimal".into()), ..Default::default() }).await;
     if !res.ok { return go(back, "error", &format!("Publication impossible : {}", rerr(&res))); }
-    go(back, "ok", "Annonce publiée : elle s’affiche en haut du site.")
+    go(back, "ok", "Annonce publiée.")
 }
 
 pub async fn update_announcement(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> Response {
@@ -727,8 +741,9 @@ pub async fn update_announcement(Extension(ctx): Extension<Ctx>, Form(fd): Form<
     let audience = one_of(&AUDIENCES, &s(&fd, "audience", 10));
     let ends_at = crate::format::paris_local_to_iso(&s(&fd, "ends_at", 40));
     let back = "/admin?tab=announcements";
+    let Some(scope) = announcement_scope(&fd) else { return go(back, "error", "Choisis où afficher l’annonce.") };
     let (true, true, Some(level), Some(audience), Some(ends_at)) = (is_uuid(&id), jlen(&message) >= 3, level, audience, ends_at) else { return go(back, "error", "Texte, importance, public et date de fin sont obligatoires.") };
-    let res = rest(&ctx, &format!("/announcements?id=eq.{id}"), Opts { method: Some("PATCH"), body: Some(json!({ "title": title, "message": message, "level": level, "audience": audience, "ends_at": ends_at })), prefer: Some("return=minimal".into()), ..Default::default() }).await;
+    let res = rest(&ctx, &format!("/announcements?id=eq.{id}"), Opts { method: Some("PATCH"), body: Some(json!({ "title": title, "message": message, "level": level, "audience": audience, "scope": scope, "ends_at": ends_at })), prefer: Some("return=minimal".into()), ..Default::default() }).await;
     if !res.ok { return go(back, "error", &format!("Modification impossible : {}", rerr(&res))); }
     go(back, "ok", "Annonce modifiée.")
 }
