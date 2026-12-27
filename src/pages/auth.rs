@@ -84,5 +84,3 @@ pub async fn reset_password(ctx: &Ctx, q: &Q) -> Response {
     };
     render(ctx, Page::titled("Nouveau mot de passe", body)).await
 }
-
-

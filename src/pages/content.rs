@@ -375,5 +375,3 @@ pub async fn bug(ctx: &Ctx, q: &Q) -> Response {
     };
     render(ctx, Page::titled("Signaler un bug", body)).await
 }
-
-

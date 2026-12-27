@@ -7,7 +7,3 @@ create policy "bugs_delete_admin" on public.bug_reports for delete
   using (public.is_admin());
 
 grant delete on public.bug_reports to authenticated;
-
-
-
-

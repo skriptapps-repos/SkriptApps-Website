@@ -263,5 +263,3 @@ pub fn report_form(target_type: &str, target_id: &str, return_to: &str, profile_
         }
     }
 }
-
-

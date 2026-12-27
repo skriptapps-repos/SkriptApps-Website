@@ -30,5 +30,3 @@ as $$
 $$;
 revoke all on function public.beta_apps() from public;
 grant execute on function public.beta_apps() to anon, authenticated;
-
-

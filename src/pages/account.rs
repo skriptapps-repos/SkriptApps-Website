@@ -109,7 +109,7 @@ pub fn theme_switch() -> Markup {
 
 pub fn beta_download_link(href: &str, class: &str, locked: bool, children: Markup) -> Markup {
     if locked { html! { span class=(format!("{class} is-locked")) aria-disabled="true" title="Temporairement indisponible" { (children) } } }
-    else { html! { a href=(href) class=(class) data-beta-dl { (children) } } }
+    else { html! { a href=(href) class=(format!("{class} dl-btn")) data-beta-dl { (children) } } }
 }
 
 pub async fn settings(ctx: &Ctx, q: &Q) -> Response {
@@ -359,5 +359,3 @@ pub async fn appeal(ctx: &Ctx, q: &Q) -> Response {
     };
     render(ctx, Page::titled("Contester mon bannissement", body)).await
 }
-
-

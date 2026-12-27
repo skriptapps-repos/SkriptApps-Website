@@ -40,7 +40,7 @@ pub async fn admin(ctx: &Ctx, q: &Q) -> Response {
         "announcements" => super::admin2::announcements_tab(ctx).await,
         "warnings" => super::admin2::warnings_tab(ctx).await,
         "settings" => super::admin2::settings_tab(ctx).await,
-        "changelogs" => changelogs_tab(ctx, &app_f).await,
+        "changelogs" => changelogs_tab(ctx, &app_f, &first(q, "cfg")).await,
         "news" => super::admin2::news_tab(ctx).await,
         "bugs" => super::admin2::bugs_tab(ctx, &app_f).await,
         "ideas" => super::admin2::ideas_tab(ctx, &app_f).await,
@@ -248,11 +248,11 @@ pub fn changelog_fields(c: Option<&serde_json::Value>, default_app: &str) -> Mar
     }
 }
 
-async fn changelogs_tab(ctx: &Ctx, app_f: &str) -> Markup {
+async fn changelogs_tab(ctx: &Ctx, app_f: &str, cfg_open: &str) -> Markup {
     let filt = if app_f.is_empty() { String::new() } else { format!("&app=eq.{app_f}") };
     let res = rest(ctx, &format!("/changelogs?order=published_at.desc&limit=100{filt}"), Opts::default()).await;
     let items = res.rows::<serde_json::Value>();
-    let cfg_card = config_card(ctx, app_f).await;
+    let cfg_card = config_card(ctx, if cfg_open.is_empty() { app_f } else { cfg_open }).await;
     html! {
         (super::admin2::admin_chips("changelogs", app_f, false))
         section class="ac-card" {
@@ -296,7 +296,7 @@ async fn changelogs_tab(ctx: &Ctx, app_f: &str) -> Markup {
 
 /// Configurations minimale et recommandée : un formulaire séparé pour chacune, élément par élément.
 /// Un champ vide ou identique à la valeur par défaut revient à la valeur par défaut.
-async fn config_card(ctx: &Ctx, app_f: &str) -> Markup {
+async fn config_card(ctx: &Ctx, open: &str) -> Markup {
     let rows = crate::app_data::fetch_config_overrides(ctx).await;
     let apps = crate::data::get_all_logiciels();
     html! {
@@ -304,8 +304,8 @@ async fn config_card(ctx: &Ctx, app_f: &str) -> Markup {
             h2 { "Configurations minimale et recommandée" }
             p class="muted small" { "Affichées ensemble en bas de la page de présentation et sur l’écran de téléchargement de chaque application. Chacune s’enregistre séparément : laisse un champ vide pour rétablir la valeur par défaut ; un élément vide partout n’est pas affiché." }
             div class="ac-list" {
-                @for a in apps.iter().filter(|a| app_f.is_empty() || a.slug == app_f) {
-                    details data-anim-details class="ac-edit" open[!app_f.is_empty()] {
+                @for a in apps.iter() {
+                    details data-anim-details id=(format!("cfg-{}", a.slug)) class="ac-edit" open[a.slug == open] {
                         summary { (a.nom) }
                         @for kind in crate::data::CfgKind::ALL {
                             form action="/actions/save-app-config" method="post" class="ac-form" style="margin-top:.9rem" {
@@ -324,5 +324,3 @@ async fn config_card(ctx: &Ctx, app_f: &str) -> Markup {
         }
     }
 }
-
-

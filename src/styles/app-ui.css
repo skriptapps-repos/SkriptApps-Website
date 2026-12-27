@@ -461,7 +461,3 @@ html[data-anim='on'] .topbar .ai-top-btn:hover::before {
 .seg-ink { position: absolute; left: 50%; top: 50%; width: 130%; aspect-ratio: 1; margin: -65% 0 0 -65%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, 0.55), transparent 62%); pointer-events: none; }
 html[data-anim='on'] .set-body .chk.big:has(input:checked) .chk-txt { animation: chkTxt 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
 :root { --auto-indent: 0mm; }
-
-
-
-

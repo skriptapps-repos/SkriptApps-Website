@@ -225,7 +225,3 @@ on conflict (id) do update
 drop policy if exists "ban_evidence_insert" on storage.objects;
 create policy "ban_evidence_insert" on storage.objects for insert to anon, authenticated
   with check (bucket_id = 'ban-evidence');
-
-
-
-

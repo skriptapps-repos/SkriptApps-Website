@@ -286,7 +286,3 @@ grant select, insert, delete on public.feature_votes to authenticated;
 -- ---------- 7. TON PREMIER COMPTE ADMIN ----------
 -- Inscris-toi d'abord sur le site, puis exécute (en remplaçant l'adresse) :
 --   update public.profiles set role = 'admin', badge_title = 'Fondateur' where email = 'ton@email.fr';
-
-
-
-

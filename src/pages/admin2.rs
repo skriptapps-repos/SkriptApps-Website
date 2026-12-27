@@ -120,19 +120,37 @@ pub async fn bans_tab(ctx: &Ctx) -> Markup {
 
 // ---------------------------------------------------------------- Restrictions
 pub async fn settings_tab(ctx: &Ctx) -> Markup {
-    let res = rest(ctx, "/site_settings?select=*", Opts::default()).await;
-    let state: HashMap<String, bool> = res.rows::<Value>().iter().map(|r| (jv(r, "key"), jb(r, "enabled"))).collect();
+    // deux lectures : à elles seules, les fonctionnalités peuvent approcher la limite de 1000 lignes
+    let (res, feats) = tokio::join!(
+        rest(ctx, "/site_settings?select=key,enabled&enabled=eq.true&key=not.like.*:feat_x-*&limit=1000", Opts::default()),
+        rest(ctx, crate::locks::FEATURE_LOCKS_QUERY, Opts::default()));
+    let mut state: HashMap<String, bool> = res.rows::<Value>().iter().map(|r| (jv(r, "key"), jb(r, "enabled"))).collect();
+    state.extend(feats.rows::<Value>().iter().map(|r| (jv(r, "key"), true)));
+    // en cas d'échec, pas de formulaire : l'enregistrer débloquerait tout
+    if !res.ok || !feats.ok { return html! { section class="ac-card" { h2 { "Restrictions du site" } p { "Lecture impossible pour le moment. Recharge la page avant de modifier les restrictions." } } }; }
     let on_of = |k: &str| state.get(k).copied().unwrap_or(false);
     let apps = crate::data::get_all_logiciels();
     let live = crate::app_data::get_all_apps_live(ctx).await;
     let active_global = LOCK_DEFS.iter().filter(|d| on_of(d.0)).count();
     let active_apps: usize = apps.iter().map(|a| APP_LOCK_DEFS.iter().filter(|d| on_of(&app_lock_key(&a.slug, d.0))).count()).sum();
-    let active = active_global + active_apps;
+    let catalog = &*crate::locks::DRAFT_CATALOG;
+    let is_on = |f: &crate::locks::Feature| on_of(&crate::locks::feature_key(&f.id));
+    let total_feats = catalog.categories.iter().flat_map(|c| c.features.iter()).count();
+    let active_feats = catalog.categories.iter().flat_map(|c| c.features.iter()).filter(|f| is_on(f)).count();
+    let active = active_global + active_apps + active_feats;
     html! {
         section class="ac-card" {
             h2 { "Restrictions du site (" (active) " active" (if active > 1 { "s" } else { "" }) ")" }
             p class="muted small" { "Coche une catégorie pour bloquer la fonction : les boutons correspondants sont grisés pour tout le monde. Décoche pour la réactiver à tout moment. La connexion d’un compte administrateur n’est jamais bloquée." }
-            form action="/actions/save-locks" method="post" class="ac-form" {
+            form action="/actions/save-locks" method="post" class="ac-form" data-locks="" {
+                div class="lock-tools" {
+                    input class="ac-input" type="search" data-lock-search="" placeholder="Rechercher une restriction ou une fonctionnalité…" aria-label="Rechercher une restriction ou une fonctionnalité" autocomplete="off";
+                    label class="ac-check" { input type="checkbox" data-lock-only=""; " Bloquées seulement" }
+                    span class="muted small" data-lock-count="" role="status" {}
+                    button type="button" class="btn" data-lock-bulk="on" hidden { "Bloquer les résultats" }
+                    button type="button" class="btn" data-lock-bulk="off" hidden { "Débloquer les résultats" }
+                    button type="submit" class="btn btn-primary" { "Enregistrer les restrictions" }
+                }
                 h3 class="lock-h" { "Toute la suite (" (active_global) " active" (if active_global > 1 { "s" } else { "" }) ")" }
                 p class="muted small" { "Ces restrictions s’appliquent à " b { "toutes les applications" } " à la fois." }
                 div class="ac-list" { @for d in LOCK_DEFS.iter() {
@@ -161,6 +179,34 @@ pub async fn settings_tab(ctx: &Ctx) -> Markup {
                                 label class=(format!("ac-item ac-lock{}", if on { " on" } else { "" })) {
                                     span class="ac-lock-top" { input type="checkbox" name=(key) checked[on]; b { (d.1) } (pill(if on { "err" } else { "ok" }, html! { (if on { "Bloqué" } else { "Actif" }) })) }
                                     span class="muted small" { (d.2) }
+                                }
+                            } }
+                        }
+                    }
+                }
+                h3 class="lock-h" data-feat-title="" { "Fonctionnalités de Skript Draft (" (active_feats) " bloquée" (if active_feats > 1 { "s" } else { "" }) " sur " (total_feats) ")" }
+                p class="muted small" { "Classées de la plus visible à la plus cachée. Coche une fonctionnalité pour la bloquer dans Skript Draft " (catalog.version) " et les versions suivantes ; les versions plus anciennes ne les lisent pas. Les fonctions « toujours actives » protègent les cours." }
+                div class="lock-apps" {
+                    @for c in &catalog.categories {
+                        @let n = c.features.iter().filter(|f| is_on(f)).count();
+                        details class=(format!("lock-app lock-cat{}", if n > 0 { " has-on" } else { "" })) id=(format!("feat-{}", c.id)) {
+                            summary {
+                                b { (c.nom) }
+                                span class="muted small" { (c.features.len()) " fonctionnalité" (if c.features.len() > 1 { "s" } else { "" }) }
+                                span class="grow" {}
+                                span class="muted small lock-cat-n" { @if n > 0 { (n) " bloquée" (if n > 1 { "s" } else { "" }) } }
+                            }
+                            div class="feat-tools" {
+                                button type="button" class="chip" data-cat-all="on" { "Tout bloquer" }
+                                button type="button" class="chip" data-cat-all="off" { "Tout débloquer" }
+                            }
+                            div class="feat-grid" { @for f in &c.features {
+                                @let key = crate::locks::feature_key(&f.id);
+                                @if let Some(why) = &f.fixe {
+                                    label class="feat-row fixed" title=(why) { input type="checkbox" disabled; span { (f.nom) small { "Toujours active. " (why) } } }
+                                } @else {
+                                    @let on = on_of(&key);
+                                    label class="feat-row" { input type="checkbox" name=(key) checked[on]; span { (f.nom) } }
                                 }
                             } }
                         }
@@ -568,4 +614,3 @@ pub async fn help_tab(ctx: &Ctx) -> Markup {
         }
     }
 }
-

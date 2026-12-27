@@ -64,12 +64,13 @@ pub fn unsigned_note(full: bool, nom: &str) -> Markup {
 
 /// Bouton / lien de téléchargement qui se grise quand l'administrateur a bloqué la fonction
 pub fn dl_link(href: &str, locked: bool, class: &str, internal: bool, children: Markup) -> Markup {
+    let live = format!("{class} dl-btn");
     if locked {
         html! { span class=(format!("{class} is-locked")) aria-disabled="true" title="Temporairement indisponible" { (children) } }
     } else if internal {
-        html! { a class=(class) href=(href) { (children) } }
+        html! { a class=(live) href=(href) { (children) } }
     } else {
-        html! { a class=(class) href=(href) rel="noopener noreferrer" { (children) } }
+        html! { a class=(live) href=(href) rel="noopener noreferrer" { (children) } }
     }
 }
 
@@ -341,5 +342,3 @@ pub async fn not_found(ctx: &Ctx) -> Response {
     };
     render(ctx, Page { title: None, description: None, status: StatusCode::NOT_FOUND, body }).await
 }
-
-

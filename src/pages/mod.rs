@@ -6,5 +6,3 @@ pub mod common;
 pub mod content;
 pub mod social;
 pub mod public;
-
-

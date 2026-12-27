@@ -211,4 +211,3 @@ pub async fn turn(headers: HeaderMap) -> Response {
         .bearer_auth(secret).json(&json!({ "ttl": 3600 })).dispatch().await;
     match res { Ok(r) if r.status().is_success() => Json(r.json::<Value>().await.unwrap_or_default()).into_response(), _ => refuse(StatusCode::BAD_GATEWAY, "Relais indisponible") }
 }
-

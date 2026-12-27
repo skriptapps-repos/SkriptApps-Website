@@ -406,3 +406,24 @@ span.btn, span.top-btn, span.chip { display: inline-flex; align-items: center; j
 html[data-mode='dark'] .warn-box, html[data-mode='amoled'] .warn-box { --w-text: #fcd34d; }
 html[data-mode='dark'] .warn-box.warn-high, html[data-mode='amoled'] .warn-box.warn-high { --w-text: #fca5a5; }
 html[data-mode='dark'] .warn-box.warn-special, html[data-mode='amoled'] .warn-box.warn-special { --w-text: #c4b5fd; }
+
+
+/* 4.8 : recherche et fonctionnalités une par une (Admin > Restrictions) */
+.lock-tools { position: sticky; top: 70px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel-solid); }
+.lock-tools input[type=search] { flex: 1 1 260px; min-width: 0; }
+.feat-tools { display: flex; gap: 8px; padding: 10px 12px 0; }
+.feat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 4px 10px; padding: 10px 12px 12px; }
+.feat-row { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.feat-row:hover { background: var(--hover); }
+.feat-row input { margin-top: 2px; flex: none; }
+.feat-row:has(input:checked) { background: color-mix(in srgb, #dc2626 14%, transparent); font-weight: 600; }
+.feat-row.fixed { cursor: default; color: var(--muted); }
+.feat-row small { display: block; font-size: 11px; font-weight: 400; }
+.lock-cat { content-visibility: auto; contain-intrinsic-size: auto 46px; }
+[data-locks] [hidden] { display: none !important; }
+@media (max-width: 700px) { .lock-tools { position: static; } }
+
+/* 4.8 : boutons Télécharger francs (couleur pleine, texte lisible, clair comme sombre) */
+a.dl-btn, a.dl-btn:hover { background: linear-gradient(135deg, color-mix(in srgb, var(--app-accent, var(--accent)) 88%, #000), color-mix(in srgb, var(--app-accent2, var(--accent-2)) 82%, #000)) !important; color: #fff !important; border: 1px solid transparent !important; font-weight: 700; box-shadow: 0 4px 14px color-mix(in srgb, var(--app-accent, var(--accent)) 45%, transparent); }
+a.dl-btn:hover { filter: brightness(1.12); }
+a.dl-btn small { opacity: 1; }

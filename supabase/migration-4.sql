@@ -489,7 +489,3 @@ grant insert, delete on public.help_hearts to authenticated;
 grant select, insert, update, delete on public.reports to authenticated;
 grant update on public.feature_votes to authenticated;
 grant delete on public.feature_requests to authenticated;
-
-
-
-

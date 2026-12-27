@@ -36,7 +36,3 @@ create index if not exists reports_reporter_idx on public.reports (reporter_id);
 create index if not exists profiles_role_idx on public.profiles (role);
 create index if not exists profiles_created_idx on public.profiles (created_at);
 create index if not exists news_published_idx on public.news (is_published, published_at desc);
-
-
-
-

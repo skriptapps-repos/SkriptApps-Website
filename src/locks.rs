@@ -34,13 +34,27 @@ pub const APP_LOCK_DEFS: [(&str, &str, &str); 12] = [
 
 pub fn app_lock_key(slug: &str, k: &str) -> String { format!("app:{slug}:{k}") }
 
+/// Fonctionnalités de Skript Draft, une par une (le même catalogue que celui de l'application)
+#[derive(serde::Deserialize)]
+pub struct Feature { pub id: String, pub nom: String, #[serde(default)] pub fixe: Option<String> }
+#[derive(serde::Deserialize)]
+pub struct FeatureCat { pub id: String, pub nom: String, pub features: Vec<Feature> }
+#[derive(serde::Deserialize)]
+pub struct Catalog { pub version: String, pub categories: Vec<FeatureCat> }
+
+pub static DRAFT_CATALOG: once_cell::sync::Lazy<Catalog> = once_cell::sync::Lazy::new(|| serde_json::from_str(include_str!("../data/draft-features.json")).expect("data/draft-features.json"));
+pub const FEATURE_APP: &str = "skript-draft";
+pub fn feature_key(id: &str) -> String { app_lock_key(FEATURE_APP, &format!("feat_x-{id}")) }
+/// Clés des fonctionnalités actuellement bloquées (lues à part : elles peuvent être très nombreuses)
+pub const FEATURE_LOCKS_QUERY: &str = "/site_settings?select=key&enabled=eq.true&key=like.app:skript-draft:feat_x-*&limit=1000";
+
 /// Restrictions effectives pour une application : les restrictions globales du site + celles de l'application
 #[derive(Clone, Copy, Debug, Default)]
 pub struct AppLocks { pub bugs_stable: bool, pub bugs_beta: bool, pub ideas: bool, pub dl_stable: bool, pub dl_old: bool, pub dl_beta: bool }
 
 async fn lock_keys(ctx: &Ctx) -> Vec<String> {
     if let Some(k) = ctx.with(|i| i.lock_keys.clone()) { return k; }
-    let r = rest(ctx, "/site_settings?select=key,enabled", Opts::anon()).await;
+    let r = rest(ctx, "/site_settings?select=key,enabled&enabled=eq.true&key=not.like.*:feat_x-*&limit=1000", Opts::anon()).await;
     let mut on: Vec<String> = vec![];
     if let Some(serde_json::Value::Array(a)) = &r.data {
         for x in a { if x.get("enabled").and_then(|e| e.as_bool()).unwrap_or(false) { if let Some(k) = x.get("key").and_then(|k| k.as_str()) { on.push(k.to_string()); } } }
@@ -79,5 +93,3 @@ pub async fn get_app_locks(ctx: &Ctx, slug: &str) -> AppLocks {
 
 /// Clés actuellement bloquées (pour pré-cocher les cases du panel admin)
 pub async fn blocked_keys(ctx: &Ctx) -> Vec<String> { lock_keys(ctx).await }
-
-

@@ -223,5 +223,3 @@ pub fn pl<'a>(n: usize, one: &'a str, many: &'a str) -> &'a str { if n > 1 { man
 
 /// Portée d'une actualité ou d'un sujet d'aide : « general », « site » ou le slug d'une application
 pub fn valid_scope(s: &str) -> bool { s == "general" || s == "site" || get_logiciel_by_slug(s).is_some() }
-
-

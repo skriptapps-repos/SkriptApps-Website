@@ -28,4 +28,3 @@ create policy "site_warnings admin ecriture" on public.site_warnings for all to 
 
 grant select on public.site_warnings to anon, authenticated;
 grant insert, update, delete on public.site_warnings to authenticated;
-

@@ -78,3 +78,10 @@ Avant tout déploiement : `cargo generate-lockfile && cargo check`, corriger les
 - `supabase/migration-24.sql` : droits manquants sur `app_configs`.
 - Page Télécharger : avertissements placés avant les configurations.
 - Admin > gestion d’un compte : ouverture et fermeture animées des quatre menus.
+
+
+## Version 4.8
+- Admin > Restrictions : recherche, et blocage une par une des fonctionnalités de Skript Draft (`data/draft-features.json`, clés `app:skript-draft:feat_x-<id>`). Skript Draft 1.5.1b1 ou plus récent les applique.
+- Admin > Configurations : toutes les applications restent affichées après un enregistrement.
+- Boutons Télécharger en couleur pleine.
+- Aucune migration SQL.

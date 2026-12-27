@@ -662,6 +662,11 @@ pub async fn save_locks(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> R
             rows.push((key, en));
         }
     }
+    for f in crate::locks::DRAFT_CATALOG.categories.iter().flat_map(|c| c.features.iter()).filter(|f| f.fixe.is_none()) {
+        let key = crate::locks::feature_key(&f.id);
+        let en = on(&fd, &key);
+        rows.push((key, en));
+    }
     let body = Value::Array(rows.iter().map(|(k, en)| json!({ "key": k, "enabled": en, "updated_by": admin.id, "updated_at": now })).collect());
     let res = rest(&ctx, "/site_settings?on_conflict=key", Opts { method: Some("POST"), body: Some(body), prefer: Some("resolution=merge-duplicates,return=minimal".into()), ..Default::default() }).await;
     if !res.ok { return go("/admin?tab=settings", "error", &format!("Enregistrement impossible : {}", rerr(&res))); }
@@ -692,7 +697,7 @@ pub async fn save_app_config(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>)
         let res = rest(&ctx, &format!("/app_configs?app=eq.{}&field=in.({})", app.slug, resets.join(",")), Opts { method: Some("DELETE"), ..Default::default() }).await;
         if !res.ok { return go("/admin?tab=changelogs", "error", &format!("Enregistrement impossible : {}", rerr(&res))); }
     }
-    go(&format!("/admin?tab=changelogs&app={}", app.slug), "ok", &format!("{} de {} enregistrée.", kind.title(), app.nom))
+    go(&format!("/admin?tab=changelogs&cfg={}#cfg-{}", app.slug, app.slug), "ok", &format!("{} de {} enregistrée.", kind.title(), app.nom))
 }
 
 const LEVELS: [&str; 4] = ["low", "medium", "high", "special"];
@@ -811,4 +816,3 @@ pub async fn delete_warning(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) 
     if !res.ok { return go("/admin?tab=warnings", "error", &format!("Suppression impossible : {}", rerr(&res))); }
     go("/admin?tab=warnings", "ok", "Avertissement supprimé.")
 }
-

@@ -238,4 +238,3 @@ pub fn router() -> Router {
         .fallback(fallback)
         .layer(from_fn(session_layer))
 }
-

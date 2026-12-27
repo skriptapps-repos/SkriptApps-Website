@@ -34,6 +34,3 @@ create policy "bugs_insert" on public.bug_reports for insert
     and (channel = 'stable' or public.is_beta_or_admin())
     and not public.is_locked(case when channel = 'beta' then 'lock_bugs_beta' else 'lock_bugs_stable' end)
   );
-
-
-

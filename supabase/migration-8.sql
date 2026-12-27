@@ -33,7 +33,3 @@ grant execute on function public.staff_emails(text, boolean) to anon, authentica
 --   insert into public.app_secrets (name, value) values ('mail_secret', 'LA_MEME_VALEUR_QUE_CRON_SECRET')
 --   on conflict (name) do update set value = excluded.value;
 -- ---------------------------------------------------------------------
-
-
-
-

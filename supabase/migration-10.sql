@@ -75,7 +75,3 @@ drop policy if exists "announcements_admin" on public.announcements;
 create policy "announcements_admin" on public.announcements for all using (public.is_admin()) with check (public.is_admin());
 grant select on public.announcements to anon, authenticated;
 grant insert, update, delete on public.announcements to authenticated;
-
-
-
-

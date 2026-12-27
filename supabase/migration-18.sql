@@ -51,4 +51,3 @@ begin
 end $$;
 revoke all on function public.qd_online(jsonb) from public, anon;
 grant execute on function public.qd_online(jsonb) to authenticated;
-

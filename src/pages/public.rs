@@ -107,7 +107,7 @@ fn changelog_list(slug: &str, app: &LiveApp, dl_all: bool, dl_old: bool) -> Mark
                                     @if lock {
                                         span class="btn btn-primary is-locked" aria-disabled="true" title="Temporairement indisponible" { "Télécharger cette version" }
                                     } @else {
-                                        a class="btn btn-primary" href=(format!("/{slug}/archives#v{}", v.version)) { "Télécharger cette version" }
+                                        a class="btn btn-primary dl-btn" href=(format!("/{slug}/archives#v{}", v.version)) { "Télécharger cette version" }
                                     }
                                     (unsigned_note(false, &app.nom))
                                 }
@@ -527,5 +527,3 @@ pub async fn app_changelogs(ctx: &Ctx, slug: &str) -> Response {
     let inner = changelog_list(slug, &app, locks.dl_stable, locks.dl_old);
     app_shell(ctx, slug, Some("Changelogs".into()), None, inner, &app).await
 }
-
-

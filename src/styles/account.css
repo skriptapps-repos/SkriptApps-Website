@@ -444,7 +444,3 @@ fieldset.ac-pc { min-inline-size: 0; box-sizing: border-box; }
 .mnav-notice { animation: mnav-notice-in .35s cubic-bezier(.22, .8, .28, 1) both; }
 .mnav-notice.leaving { animation: mnav-notice-out .3s ease both; }
 @media (prefers-reduced-motion: reduce) { .rb-notice, .mnav-notice { animation-duration: .01ms !important; } }
-
-
-
-
