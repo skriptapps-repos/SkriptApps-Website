@@ -69,3 +69,12 @@ Avant tout déploiement : `cargo generate-lockfile && cargo check`, corriger les
 - Annonces : choix « Où afficher » et date précise de disparition.
 - Badges violets « Nouveau » / « Mise à jour » pendant 3 jours.
 - Ergonomie : footer « Idées », nom de l’application dans la zone Bêta-Testeur, animation « Modifier cette version », vote sans compte, restrictions sur téléphone.
+
+## Version 4.7
+- **23 applications** : ajout de **Skript Drive** (explorateur de fichiers, pas encore sorti), `data/apps.json`, `public/icons/drive.svg`, dossiers de captures.
+- Les applications sans format de fichier propre s’affichent sans extension.
+- Aucune migration SQL.
+- **Configurations minimale et recommandée** séparées par application (`config_min` dans `data/apps.json`, formulaires distincts en admin). Exécuter `supabase/migration-25.sql`.
+- `supabase/migration-24.sql` : droits manquants sur `app_configs`.
+- Page Télécharger : avertissements placés avant les configurations.
+- Admin > gestion d’un compte : ouverture et fermeture animées des quatre menus.

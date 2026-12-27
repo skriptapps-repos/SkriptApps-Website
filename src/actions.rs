@@ -673,14 +673,16 @@ pub async fn save_app_config(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>)
     let admin = req!(require_admin(&ctx));
     let slug = s(&fd, "app", 60);
     let Some(app) = crate::data::get_logiciel_by_slug(&slug) else { return go("/admin?tab=changelogs", "error", "Application inconnue.") };
+    let Some(kind) = crate::data::CfgKind::from_code(&s(&fd, "kind", 3)) else { return go("/admin?tab=changelogs", "error", "Requête invalide.") };
+    let defaults = match kind { crate::data::CfgKind::Min => &app.config_min, crate::data::CfgKind::Rec => &app.config };
     let now = now_iso();
     let mut upserts: Vec<Value> = vec![];
-    let mut resets: Vec<&str> = vec![];
+    let mut resets: Vec<String> = vec![];
     for (key, _) in crate::data::CFG_FIELDS.iter() {
         let v = s(&fd, &format!("cfg_{key}"), 300);
-        let default = app.config.get(*key).cloned().unwrap_or_default();
-        if v.is_empty() || v == default { resets.push(*key); }
-        else { upserts.push(json!({ "app": app.slug, "field": key, "value": v, "updated_by": admin.id, "updated_at": now })); }
+        let default = defaults.get(*key).cloned().unwrap_or_default();
+        if v.is_empty() || v == default { resets.push(kind.field(key)); }
+        else { upserts.push(json!({ "app": app.slug, "field": kind.field(key), "value": v, "updated_by": admin.id, "updated_at": now })); }
     }
     if !upserts.is_empty() {
         let res = rest(&ctx, "/app_configs?on_conflict=app,field", Opts { method: Some("POST"), body: Some(Value::Array(upserts)), prefer: Some("resolution=merge-duplicates,return=minimal".into()), ..Default::default() }).await;
@@ -690,7 +692,7 @@ pub async fn save_app_config(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>)
         let res = rest(&ctx, &format!("/app_configs?app=eq.{}&field=in.({})", app.slug, resets.join(",")), Opts { method: Some("DELETE"), ..Default::default() }).await;
         if !res.ok { return go("/admin?tab=changelogs", "error", &format!("Enregistrement impossible : {}", rerr(&res))); }
     }
-    go(&format!("/admin?tab=changelogs&app={}", app.slug), "ok", &format!("Configuration recommandée de {} enregistrée.", app.nom))
+    go(&format!("/admin?tab=changelogs&app={}", app.slug), "ok", &format!("{} de {} enregistrée.", kind.title(), app.nom))
 }
 
 const LEVELS: [&str; 4] = ["low", "medium", "high", "special"];

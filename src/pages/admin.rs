@@ -170,7 +170,7 @@ async fn manage_panel(ctx: &Ctx, me: &Profile, target: &Profile) -> Markup {
                 }
             }
             @if !locked {
-                details class="ac-edit" {
+                details class="ac-edit" data-anim-details {
                     summary { "Modifier le profil (pseudo, bio, infos)" }
                     form action="/actions/admin-update-profile" method="post" class="ac-form" style="margin-top:.6rem" {
                         (hid("user_id", &target.id))
@@ -183,7 +183,7 @@ async fn manage_panel(ctx: &Ctx, me: &Profile, target: &Profile) -> Markup {
                         div { button type="submit" class="btn btn-primary" { "Enregistrer le profil" } }
                     }
                 }
-                details class="ac-edit" {
+                details class="ac-edit" data-anim-details {
                     summary { "Badges (bloquer, débloquer, accorder)" }
                     form action="/actions/set-badges" method="post" class="ac-form" style="margin-top:.6rem" {
                         (hid("user_id", &target.id))
@@ -194,13 +194,13 @@ async fn manage_panel(ctx: &Ctx, me: &Profile, target: &Profile) -> Markup {
                 }
             }
             @if can_sanction {
-                details class="ac-edit" {
+                details class="ac-edit" data-anim-details {
                     summary { (if banned { "Bannissement en cours : nouvelle sanction ou levée" } else { "Bannir ce compte" }) }
                     @if banned { @if let Some(r) = target.ban_reason.as_deref().filter(|r| !r.is_empty()) { p class="muted small" style="margin-top:.5rem" { "Motif actuel : " (r) } } }
                     (ban_form(&target.id, false, &back))
                     @if banned { form action="/actions/unban-user" method="post" style="margin-top:.5rem" { (hid("user_id", &target.id)) button type="submit" class="btn btn-primary" { "Débannir" } } }
                 }
-                details class="ac-revoke" {
+                details class="ac-revoke" data-anim-details {
                     summary { "Supprimer définitivement ce compte" }
                     p class="muted small" { "Irréversible : le compte, son profil, ses bugs, idées, messages et votes sont effacés." }
                     form action="/actions/delete-account" method="post" { (hid("user_id", &target.id)) button type="submit" class="btn ac-btn-danger" { "Confirmer la suppression du compte" } }
@@ -294,26 +294,29 @@ async fn changelogs_tab(ctx: &Ctx, app_f: &str) -> Markup {
     }
 }
 
-/// Configuration recommandée : chaque élément (processeur, mémoire, carte graphique, stockage, réseau, système) se modifie séparément.
+/// Configurations minimale et recommandée : un formulaire séparé pour chacune, élément par élément.
 /// Un champ vide ou identique à la valeur par défaut revient à la valeur par défaut.
 async fn config_card(ctx: &Ctx, app_f: &str) -> Markup {
     let rows = crate::app_data::fetch_config_overrides(ctx).await;
     let apps = crate::data::get_all_logiciels();
     html! {
         section class="ac-card" {
-            h2 { "Configuration recommandée" }
-            p class="muted small" { "Affichée en bas de la page de présentation et sur l’écran de téléchargement de chaque application. Chaque élément est indépendant : laisse un champ vide pour rétablir la valeur par défaut ; un élément vide partout n’est pas affiché." }
+            h2 { "Configurations minimale et recommandée" }
+            p class="muted small" { "Affichées ensemble en bas de la page de présentation et sur l’écran de téléchargement de chaque application. Chacune s’enregistre séparément : laisse un champ vide pour rétablir la valeur par défaut ; un élément vide partout n’est pas affiché." }
             div class="ac-list" {
                 @for a in apps.iter().filter(|a| app_f.is_empty() || a.slug == app_f) {
-                    @let eff = crate::app_data::effective_config(a, &rows);
                     details data-anim-details class="ac-edit" open[!app_f.is_empty()] {
                         summary { (a.nom) }
-                        form action="/actions/save-app-config" method="post" class="ac-form" style="margin-top:.6rem" {
-                            input type="hidden" name="app" value=(a.slug);
-                            @for (key, label, val) in &eff {
-                                label class="ac-field" { span { (label) } input class="ac-input" name=(format!("cfg_{key}")) value=(val) maxlength="300" placeholder="(non renseigné)"; }
+                        @for kind in crate::data::CfgKind::ALL {
+                            form action="/actions/save-app-config" method="post" class="ac-form" style="margin-top:.9rem" {
+                                input type="hidden" name="app" value=(a.slug);
+                                input type="hidden" name="kind" value=(kind.code());
+                                h4 style="margin:0" { (kind.title()) }
+                                @for (key, label, val) in &crate::app_data::effective_config(a, &rows, kind) {
+                                    label class="ac-field" { span { (label) } input class="ac-input" name=(format!("cfg_{key}")) value=(val) maxlength="300" placeholder="(non renseigné)"; }
+                                }
+                                div { button type="submit" class="btn btn-primary" { "Enregistrer la " (kind.title().to_lowercase()) } }
                             }
-                            div { button type="submit" class="btn btn-primary" { "Enregistrer la configuration de " (a.court) } }
                         }
                     }
                 }

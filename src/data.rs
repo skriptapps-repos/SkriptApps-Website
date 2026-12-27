@@ -67,6 +67,18 @@ pub const CFG_FIELDS: [(&str, &str); 6] = [
     ("stockage", "Stockage"), ("reseau", "Réseau"), ("os", "Système"),
 ];
 
+/// Les deux configurations d'une application, modifiables séparément
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum CfgKind { Min, Rec }
+impl CfgKind {
+    pub const ALL: [CfgKind; 2] = [CfgKind::Min, CfgKind::Rec];
+    pub fn code(self) -> &'static str { match self { CfgKind::Min => "min", CfgKind::Rec => "rec" } }
+    pub fn from_code(v: &str) -> Option<CfgKind> { CfgKind::ALL.into_iter().find(|k| k.code() == v) }
+    pub fn title(self) -> &'static str { match self { CfgKind::Min => "Configuration minimale", CfgKind::Rec => "Configuration recommandée" } }
+    /// nom de l'élément dans la table `app_configs` (la recommandée garde les noms d'origine)
+    pub fn field(self, key: &str) -> String { match self { CfgKind::Min => format!("min_{key}"), CfgKind::Rec => key.to_string() } }
+}
+
 #[derive(Clone, Debug, Deserialize)]
 pub struct Block { pub titre: String, pub contenu: String, #[serde(default)] pub points: Option<Vec<String>> }
 /// Couleurs tirées de l'icône de l'application : `accent`/`accent2` pour l'interface, `fond` = dégradé exact de l'icône
@@ -93,6 +105,8 @@ pub struct Logiciel {
     #[serde(default)] pub architecture: String,
     /// configuration recommandée par défaut : clés de CFG_FIELDS (cpu, ram, gpu, stockage, reseau, os)
     #[serde(default)] pub config: std::collections::HashMap<String, String>,
+    /// configuration minimale par défaut (mêmes clés)
+    #[serde(default)] pub config_min: std::collections::HashMap<String, String>,
     #[serde(rename = "githubUrl", default)] pub github_url: String,
     #[serde(rename = "releasesUrl", default)] pub releases_url: String,
     #[serde(rename = "issuesUrl", default)] pub issues_url: String,
@@ -108,7 +122,7 @@ pub const CATEGORIES: [Categorie; 5] = [
     Categorie { id: "ecrire", nom: "Écrire, calculer, présenter", desc: "La bureautique de la suite : traitement de texte, tableur, présentations et questionnaires." },
     Categorie { id: "organiser", nom: "Organiser et mémoriser", desc: "Tâches, calendrier, base de connaissances, révisions et messagerie." },
     Categorie { id: "creer", nom: "Dessiner et créer", desc: "Tableau blanc, retouche d’image, capture d’écran, audio et montage vidéo." },
-    Categorie { id: "outils", nom: "Outils et développement", desc: "Éditeur de code, navigateur, coffre-fort de mots de passe, visionneuse PDF et transfert de fichiers en réseau local." },
+    Categorie { id: "outils", nom: "Outils et développement", desc: "Éditeur de code, navigateur, explorateur de fichiers, coffre-fort de mots de passe, visionneuse PDF et transfert de fichiers en réseau local." },
     Categorie { id: "ia", nom: "Automatisation et IA", desc: "Automatisations entre applications, copilote IA et centre de commandement de la suite." },
 ];
 

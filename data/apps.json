@@ -82,6 +82,13 @@
         "#ec4899"
       ]
     },
+    "config_min": {
+      "cpu": "Dual-Core 64 bits à 1,6 GHz",
+      "ram": "2 Go de RAM",
+      "gpu": "Graphismes intégrés compatibles DirectX 11 / OpenGL 3.3 / Metal",
+      "stockage": "350 Mo d’espace libre",
+      "os": "Windows 10 (64 bits), macOS 11+, ou Linux 64 bits (Ubuntu 22.04+)"
+    },
     "config": {
       "cpu": "Dual-Core 64 bits à 2,0 GHz (Intel Core i3 6e gén. ou AMD Ryzen 3)",
       "ram": "4 Go de RAM",
@@ -1141,6 +1148,14 @@
         ]
       }
     ],
+    "config_min": {
+      "cpu": "Dual-Core 64 bits à 1,0 GHz",
+      "ram": "2 Go de RAM",
+      "gpu": "Compatible DirectX 11 / OpenGL 3.3 / Metal",
+      "stockage": "25 Mo d’espace libre",
+      "reseau": "Wi-Fi ou Ethernet (ports TCP 8420 et UDP 5353 ouverts)",
+      "os": "Windows 10 (1803+ avec WebView2), macOS 11.0+, ou Linux 64 bits (libwebkit2gtk-4.1)"
+    },
     "config": {
       "cpu": "Dual-Core 64 bits à 1,5 GHz (Intel Core i3 4e gén. ou équivalent)",
       "ram": "2 Go de RAM",
@@ -1148,6 +1163,101 @@
       "stockage": "25 Mo + espace temporaire libre égal au plus gros dossier zippé (jusqu’à 10 Go)",
       "reseau": "Wi-Fi 4 (802.11n) ou Ethernet (ports TCP 8420 et UDP 5353 ouverts)",
       "os": "Windows 10 (1803+ avec WebView2), macOS 11.0+, ou Linux 64 bits (libwebkit2gtk-4.1)"
+    }
+  },
+  {
+    "slug": "skript-drive",
+    "nom": "Skript Drive",
+    "court": "Drive",
+    "ext": "",
+    "icone": "drive.svg",
+    "categorie": "outils",
+    "equivalent": "l’Explorateur Windows",
+    "statut": "prevue",
+    "couleurs": {
+      "accent": "#0284c7",
+      "accent2": "#38bdf8",
+      "fond": [
+        "#1e3a8a",
+        "#0284c7",
+        "#38bdf8"
+      ]
+    },
+    "slogan": "L’explorateur de fichiers rapide et fluide, avec aperçu et édition en un geste.",
+    "description": "Un explorateur de fichiers pour Windows écrit en Rust, avec double panneau, onglets, favoris et un éditeur rapide pour consulter ou corriger un fichier sans ouvrir d’autre logiciel.",
+    "plateformes": [
+      "Windows"
+    ],
+    "presentation": [
+      {
+        "titre": "Présentation générale",
+        "contenu": "Skript Drive est un explorateur de fichiers pensé pour la vitesse. Les dossiers sont lus en arrière-plan et la liste n’affiche que les lignes visibles, pour rester fluide même avec plus de 100 000 éléments."
+      },
+      {
+        "titre": "Naviguer",
+        "contenu": "Tout ce qu’il faut pour circuler dans vos dossiers :",
+        "points": [
+          "Double panneau et onglets, avec historique et fil d’Ariane.",
+          "Barre latérale : accès rapide, favoris et disques avec leur espace libre.",
+          "Filtre instantané, tri naturel et affichage des fichiers cachés.",
+          "Raccourcis clavier : Ctrl+T pour un onglet, Ctrl+L pour saisir un chemin, F2 pour renommer."
+        ]
+      },
+      {
+        "titre": "L’éditeur rapide",
+        "contenu": "Appuyez sur Espace pour ouvrir le fichier sélectionné dans un panneau latéral :",
+        "points": [
+          "Texte modifiable avec numéros de ligne, enregistré avec Ctrl+S.",
+          "Aperçu des images.",
+          "Aperçu hexadécimal pour les autres fichiers.",
+          "Sauvegarde atomique, pour ne pas abîmer le fichier en cas d’interruption."
+        ]
+      },
+      {
+        "titre": "Gérer les fichiers",
+        "contenu": "Les opérations courantes se font sans bloquer la fenêtre :",
+        "points": [
+          "Copie, déplacement, renommage et suppression en arrière-plan.",
+          "Dépôt de fichiers depuis l’Explorateur Windows par glisser-déposer.",
+          "Clic droit : aperçu, terminal ici, copie du chemin et opérations classiques."
+        ]
+      },
+      {
+        "titre": "Une interface à votre goût",
+        "contenu": "Les paramètres s’ouvrent avec Ctrl+, :",
+        "points": [
+          "Modes clair, sombre et AMOLED, thèmes prédéfinis et couleur d’accent.",
+          "Fonds d’écran, effet de verre, arrondis, densité et taille de police.",
+          "Animations réglables ou désactivables, et trois modes de performance.",
+          "Colonnes et format de date configurables."
+        ]
+      },
+      {
+        "titre": "Dans la suite",
+        "contenu": "Drive apporte l’explorateur de fichiers à la famille Skript :",
+        "points": [
+          "Même esprit visuel que Skript Draft, aux couleurs de son icône.",
+          "Version installateur ou portable.",
+          "Option à l’installation : « Ouvrir avec Skript Drive » sur les dossiers et les disques.",
+          "Aucun compte à créer."
+        ]
+      }
+    ],
+    "config_min": {
+      "cpu": "Processeur 64 bits à 1,0 GHz",
+      "ram": "2 Go de RAM",
+      "gpu": "Compatible OpenGL 2.1",
+      "stockage": "50 Mo d’espace libre",
+      "reseau": "Aucune connexion nécessaire",
+      "os": "Windows 10 (64 bits)"
+    },
+    "config": {
+      "cpu": "Dual-Core 64 bits à 1,5 GHz (Intel Core i3 4e gén. ou équivalent)",
+      "ram": "2 Go de RAM",
+      "gpu": "Compatible OpenGL 3.3",
+      "stockage": "100 Mo d’espace libre",
+      "reseau": "Aucune connexion nécessaire",
+      "os": "Windows 10 ou 11 (64 bits)"
     }
   },
   {

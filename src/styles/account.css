@@ -80,6 +80,9 @@ main, .site > .foot { width: 100%; max-width: 1080px; margin-inline: auto; }
 .ac-revoke, .ac-edit { margin-top: .4rem; }
 .ac-revoke summary, .ac-edit summary { cursor: pointer; font-weight: 600; }
 .ac-edit[open] { padding-top: .4rem; }
+/* menus animés : marges contenues et aucun décalage ajouté à l’ouverture, pour éviter les à-coups */
+.ac-edit[data-anim-details][open] { padding-top: 0; }
+.ac-edit[data-anim-details] > .d-body, .ac-revoke[data-anim-details] > .d-body { display: flow-root; }
 .ac-check { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
 
 .ac-pw { position: relative; display: block; }

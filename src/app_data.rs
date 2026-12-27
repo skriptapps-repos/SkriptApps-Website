@@ -1,6 +1,6 @@
 //! Port de src/lib/app-data.ts : fusion des versions statiques et des versions stables publiées dans Supabase
 use crate::ctx::Ctx;
-use crate::data::{self, FileRef, Logiciel, Section, Version, DB_APP_SLUG, REPO};
+use crate::data::{self, CfgKind, FileRef, Logiciel, Section, Version, DB_APP_SLUG, REPO};
 use crate::format::{fmt_release_iso, ms, now_ms};
 use crate::sb::{rest, supabase_fetch, Opts, StableChangelog};
 use crate::screens::get_screenshots;
@@ -218,19 +218,23 @@ pub async fn fetch_config_overrides(ctx: &Ctx) -> Vec<CfgRow> {
     if r.ok { r.rows::<CfgRowDb>().into_iter().map(|x| (x.app, x.field, x.value)).collect() } else { vec![] }
 }
 
-/// (clé, libellé, valeur) pour les 6 éléments : la valeur modifiée en admin si elle existe, sinon la valeur par défaut de apps.json
-pub fn effective_config(base: &Logiciel, rows: &[CfgRow]) -> Vec<(&'static str, &'static str, String)> {
+/// (clé, libellé, valeur) pour les 6 éléments d'une configuration : la valeur modifiée en admin si elle existe, sinon celle de apps.json
+pub fn effective_config(base: &Logiciel, rows: &[CfgRow], kind: CfgKind) -> Vec<(&'static str, &'static str, String)> {
+    let defaults = match kind { CfgKind::Min => &base.config_min, CfgKind::Rec => &base.config };
     crate::data::CFG_FIELDS.iter().map(|(k, l)| {
-        let over = rows.iter().find(|r| r.0 == base.slug && r.1 == *k).map(|r| r.2.trim().to_string()).filter(|v| !v.is_empty());
-        let v = over.unwrap_or_else(|| base.config.get(*k).cloned().unwrap_or_default());
+        let field = kind.field(k);
+        let over = rows.iter().find(|r| r.0 == base.slug && r.1 == field).map(|r| r.2.trim().to_string()).filter(|v| !v.is_empty());
+        let v = over.unwrap_or_else(|| defaults.get(*k).cloned().unwrap_or_default());
         (*k, *l, v)
     }).collect()
 }
 
-/// éléments renseignés (libellé, valeur), prêts à afficher
-pub async fn get_app_config(ctx: &Ctx, base: &Logiciel) -> Vec<(&'static str, String)> {
+/// Pour chaque configuration qui a au moins un élément renseigné : (type, lignes (libellé, valeur))
+pub type AppConfig = Vec<(CfgKind, Vec<(&'static str, String)>)>;
+
+pub async fn get_app_config(ctx: &Ctx, base: &Logiciel) -> AppConfig {
     let rows = fetch_config_overrides(ctx).await;
-    effective_config(base, &rows).into_iter().filter(|x| !x.2.is_empty()).map(|x| (x.1, x.2)).collect()
+    CfgKind::ALL.into_iter().map(|kind| {
+        (kind, effective_config(base, &rows, kind).into_iter().filter(|x| !x.2.is_empty()).map(|x| (x.1, x.2)).collect::<Vec<_>>())
+    }).filter(|x| !x.1.is_empty()).collect()
 }
-
-

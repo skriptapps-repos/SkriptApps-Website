@@ -24,7 +24,7 @@ pub fn logo(class: &str, size: Option<&str>) -> Markup {
     html! { img class=(class) src="/icon.svg" alt="Logo Skript Apps" width="512" height="512" decoding="async" style=[style]; }
 }
 
-/// Icône d'une application (fichier dans /icons/) ; `<img>` pour éviter les conflits d'identifiants entre les 22 SVG
+/// Icône d'une application (fichier dans /icons/) ; `<img>` pour éviter les conflits d'identifiants entre les 23 SVG
 pub fn app_icon(a: &crate::data::Logiciel, class: &str, size: Option<&str>) -> Markup {
     let style = size.map(|s| format!("width:{s};height:{s}"));
     html! { img class=(class) src=(a.icon_src()) alt=(format!("Icône de {}", a.nom)) width="512" height="512" loading="lazy" decoding="async" style=[style]; }

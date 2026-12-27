@@ -10,14 +10,21 @@ use axum::response::Response;
 use maud::{html, Markup};
 
 // ---------------------------------------------------------------- composants
-/// Bloc « Configuration recommandée » (rien n'est affiché si aucun élément n'est renseigné)
-fn config_section(app: &LiveApp, cfg: &[(&'static str, String)]) -> Markup {
+/// Bloc des configurations minimale et recommandée, côte à côte (rien n'est affiché si aucun élément n'est renseigné)
+fn config_section(app: &LiveApp, cfg: &crate::app_data::AppConfig) -> Markup {
     html! {
         @if !cfg.is_empty() {
             section class="panel cfg-panel" {
-                h2 class="cfg-title" { "Configuration recommandée" }
+                h2 class="cfg-title" { "Configuration système" }
                 p class="muted small cfg-sub" { (app.nom) @if app.released() { " (v" (app.version) ")" } }
-                ul class="cfg-list" { @for (label, val) in cfg { li { b { (label) } span { (val) } } } }
+                div class="cfg-cols" {
+                    @for (kind, lines) in cfg {
+                        div class="cfg-col" {
+                            h3 { (kind.title()) }
+                            ul class="cfg-list" { @for (label, val) in lines { li { b { (label) } span { (val) } } } }
+                        }
+                    }
+                }
             }
         }
     }
@@ -131,7 +138,7 @@ fn app_card(app: &LiveApp, locked: bool, i: usize) -> Markup {
                 (app_icon(app, "tile-ico", None))
                 div class="tile-id" {
                     strong class="tile-name" { (app.nom) }
-                    span class="muted small" { (app.ext) @if !app.equivalent.is_empty() { " · alternative à " (app.equivalent) } }
+                    span class="muted small" { @if !app.ext.is_empty() { (app.ext) " · " } @if !app.equivalent.is_empty() { "alternative à " (app.equivalent) } }
                 }
             }
             p class="tile-slogan" { (app.slogan) }
@@ -211,7 +218,7 @@ pub async fn home(ctx: &Ctx) -> Response {
                 span class="badge soon-badge" { "Suite en construction · " (nb_rel) " " (pl(nb_rel, "application disponible", "applications disponibles")) " sur " (total) }
                 h1 { span class="grad-text" { "Skript Apps" } }
                 p class="lead" { "La suite bureautique et productive 100 % locale." }
-                p class="sub" { "Traitement de texte, tableur, présentations, tâches, mémorisation, messagerie, retouche, montage, coffre-fort, IA… Une famille d’applications pour remplacer Word, Excel, PowerPoint et bien d’autres, sans abonnement, sans cloud et sans télémétrie." }
+                p class="sub" { "Traitement de texte, tableur, présentations, tâches, mémorisation, messagerie, retouche, montage, fichiers, coffre-fort, IA… Une famille d’applications pour remplacer Word, Excel, PowerPoint et bien d’autres, sans abonnement, sans cloud et sans télémétrie." }
                 div class="row" {
                     a href="#applications" class="top-btn lg ai-top-btn" { "Découvrir les " (total) " applications" }
                     @if let Some(h) = hero { (dl_link(&format!("/{}/download", h.slug), hero_locked, "top-btn lg", true, html! { "Télécharger " (h.nom) })) }
@@ -285,7 +292,7 @@ pub async fn apps_catalog(ctx: &Ctx) -> Response {
                         @for a in &apps {
                             tr style=(theme_style(a)) {
                                 td { a class="recap-name" href=(format!("/{}", a.slug)) { (app_icon(a, "recap-ico", None)) (a.nom) } }
-                                td { code { (a.ext) } }
+                                td { @if a.ext.is_empty() { "—" } @else { code { (a.ext) } } }
                                 td { (a.equivalent) }
                                 td { (status_badge(a)) }
                             }
@@ -475,9 +482,9 @@ pub async fn download(ctx: &Ctx, slug: &str) -> Response {
                 }
             }
         }
-        (config_section(&app, &cfg))
         @if locks.dl_stable { p class="ac-warn" role="status" { "⛔ Les téléchargements de cette application sont temporairement désactivés." } }
         (unsigned_note(true, &app.nom))
+        (config_section(&app, &cfg))
         p class="muted small" { "Une autre version ? Consulte les " a class="link-btn" href=(format!("/{}/archives", app.slug)) { "anciennes versions" } "." }
     };
     app_shell(ctx, slug, Some("Télécharger".into()), None, inner, &app).await
