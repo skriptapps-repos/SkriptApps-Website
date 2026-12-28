@@ -76,9 +76,13 @@ pub struct Login { app: String, code: String }
 
 pub(crate) fn refuse(status: StatusCode, message: &str) -> Response { (status, Json(json!({ "error": message }))).into_response() }
 
-pub(crate) fn session(v: &Value) -> Response {
+pub(crate) async fn session(v: &Value) -> Response {
+    // le pseudo du profil (modifiable sur le site), sinon celui choisi à l'inscription
+    let path = format!("/profiles?select=username&id=eq.{}", enc(v["user"]["id"].as_str().unwrap_or("")));
+    let profile = rest_as(reqwest::Method::GET, &path, v["access_token"].as_str().unwrap_or(""), None).await;
+    let username = profile.as_ref().and_then(|p| p[0]["username"].as_str()).or_else(|| v["user"]["user_metadata"]["username"].as_str());
     Json(json!({ "access_token": v["access_token"], "refresh_token": v["refresh_token"], "expires_in": v["expires_in"],
-        "user": { "id": v["user"]["id"], "email": v["user"]["email"] } })).into_response()
+        "user": { "id": v["user"]["id"], "email": v["user"]["email"], "username": username } })).into_response()
 }
 
 /// POST /api/app/login { app, code } → session propre à l’application.
@@ -93,7 +97,7 @@ pub async fn login(headers: HeaderMap, Json(l): Json<Login>) -> Response {
         let link = call(reqwest::Method::POST, "/auth/v1/admin/generate_link", &key, Some(json!({ "type": "magiclink", "email": account["email"] }))).await?;
         call(reqwest::Method::POST, "/auth/v1/verify", &SUPABASE_ANON_KEY, Some(json!({ "type": "magiclink", "token_hash": link["hashed_token"] }))).await
     };
-    match fresh.await { Some(v) => session(&v), None => refuse(StatusCode::BAD_GATEWAY, "Connexion impossible, génère un nouveau code") }
+    match fresh.await { Some(v) => session(&v).await, None => refuse(StatusCode::BAD_GATEWAY, "Connexion impossible, génère un nouveau code") }
 }
 
 #[derive(Deserialize)]
@@ -109,7 +113,7 @@ pub async fn refresh(Json(r): Json<Refresh>) -> Response {
     let Ok(res) = sent else { return unavailable() };
     if matches!(res.status().as_u16(), 400 | 401 | 403) { return refuse(StatusCode::UNAUTHORIZED, "Session expirée, reconnecte-toi"); }
     if !res.status().is_success() { return unavailable(); }
-    match res.json::<Value>().await { Ok(v) => session(&v), Err(_) => unavailable() }
+    match res.json::<Value>().await { Ok(v) => session(&v).await, Err(_) => unavailable() }
 }
 
 const SCOPE: &str = "skript-quickdrop";

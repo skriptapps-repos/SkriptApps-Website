@@ -505,61 +505,58 @@ document.addEventListener('click', (e) => {
 
 
 
-/* ---------- Admin > Restrictions : recherche et blocage des fonctionnalités ---------- */
+/* ---------- Admin > Restrictions : une recherche par application, limitée à ses fonctionnalités ---------- */
 (function () {
   var form = document.querySelector("form[data-locks]");
   if (!form) return;
-  var $$ = function (s, r) { return Array.prototype.slice.call((r || form).querySelectorAll(s)); };
-  var search = form.querySelector("[data-lock-search]"), only = form.querySelector("[data-lock-only]"), count = form.querySelector("[data-lock-count]");
+  var $$ = function (s, r) { return Array.prototype.slice.call(r.querySelectorAll(s)); };
   var norm = function (s) { return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/’/g, "'").toLowerCase(); };
-  var title = form.querySelector("[data-feat-title]");
-  // chaque case, son texte de recherche et les blocs qui la contiennent
-  var rows = $$("input[type=checkbox][name], .feat-row.fixed input").map(function (input) {
-    var label = input.closest("label"), box = input.closest("details"), head = box && box.querySelector("summary b");
-    return { input: input, label: label, box: box, text: norm(label.textContent + " " + (head ? head.textContent : "")) };
-  });
-  var boxes = $$("details.lock-app");
-  var opened = null;
-  function filter() {
-    var words = norm(search.value).split(/\s+/).filter(Boolean), active = words.length > 0 || only.checked, n = 0;
-    if (active && !opened) opened = boxes.map(function (b) { return b.open; });
-    rows.forEach(function (r) {
-      var show = words.every(function (w) { return r.text.indexOf(w) >= 0; }) && (!only.checked || r.input.checked);
-      r.label.hidden = !show;
-      if (show) n++;
-    });
-    boxes.forEach(function (b, i) {
-      var any = rows.some(function (r) { return r.box === b && !r.label.hidden; });
-      b.hidden = active && !any;
-      if (active) b.open = any;
-      else if (opened) b.open = opened[i];
-    });
-    if (!active) opened = null;
-    count.textContent = active ? n + " résultat" + (n > 1 ? "s" : "") : "";
-    $$("[data-lock-bulk]").forEach(function (b) { b.hidden = !active || !n; });
-  }
   function recount() {
-    var total = 0;
-    boxes.forEach(function (b) {
-      if (!b.classList.contains("lock-cat")) return;
+    $$("details.lock-cat", form).forEach(function (b) {
       var n = $$("input[name]:checked", b).length;
-      total += n;
       b.classList.toggle("has-on", n > 0);
-      b.querySelector(".lock-cat-n").textContent = n ? n + " bloquée" + (n > 1 ? "s" : "") : "";
+      $$(".lock-cat-n", b)[0].textContent = n ? n + " bloquée" + (n > 1 ? "s" : "") : "";
     });
-    if (title) title.textContent = title.textContent.replace(/\(\d+ bloquées? /, "(" + total + " bloquée" + (total > 1 ? "s" : "") + " ");
   }
-  function set(list, on) {
-    list.forEach(function (r) { if (!r.input.disabled) r.input.checked = on; });
-    recount();
-  }
-  search.addEventListener("input", filter);
-  search.addEventListener("keydown", function (e) { if (e.key === "Enter") e.preventDefault(); });
-  only.addEventListener("change", filter);
-  form.addEventListener("change", function (e) { if (e.target.name) recount(); });
-  form.addEventListener("click", function (e) {
-    var bulk = e.target.closest("[data-lock-bulk]"), cat = e.target.closest("[data-cat-all]");
-    if (bulk) set(rows.filter(function (r) { return !r.label.hidden; }), bulk.getAttribute("data-lock-bulk") === "on");
-    if (cat) { var box = cat.closest("details"); set(rows.filter(function (r) { return r.box === box && !r.label.hidden; }), cat.getAttribute("data-cat-all") === "on"); }
+  $$("[data-app-feats]", form).forEach(function (zone) {
+    var search = zone.querySelector("[data-lock-search]"), only = zone.querySelector("[data-lock-only]"), count = zone.querySelector("[data-lock-count]");
+    var boxes = $$("details.lock-node", zone), opened = null;
+    var rows = $$(".ac-lock, .feat-row", zone).map(function (label) {
+      var text = label.textContent, parents = [];
+      for (var p = label.parentElement; p && p !== zone; p = p.parentElement) {
+        if (p.tagName === "DETAILS") { parents.push(p); text += " " + p.querySelector(":scope > summary b").textContent; }
+      }
+      return { label: label, input: label.querySelector("input"), parents: parents, text: norm(text) };
+    });
+    function filter() {
+      var words = norm(search.value).split(/\s+/).filter(Boolean), active = words.length > 0 || only.checked, n = 0, used = new Set();
+      if (active && !opened) opened = boxes.map(function (b) { return b.open; });
+      rows.forEach(function (r) {
+        var show = words.every(function (w) { return r.text.indexOf(w) >= 0; }) && (!only.checked || r.input.checked);
+        r.label.hidden = !show;
+        if (show) { n++; r.parents.forEach(function (p) { used.add(p); }); }
+      });
+      boxes.forEach(function (b, i) {
+        b.hidden = active && !used.has(b);
+        if (active) b.open = used.has(b);
+        else if (opened) b.open = opened[i];
+      });
+      if (!active) opened = null;
+      count.textContent = active ? n + " résultat" + (n > 1 ? "s" : "") : "";
+      $$("[data-lock-bulk]", zone).forEach(function (b) { b.hidden = !active || !n; });
+    }
+    function set(list, on) {
+      list.forEach(function (r) { if (!r.input.disabled) r.input.checked = on; });
+      recount();
+    }
+    search.addEventListener("input", filter);
+    search.addEventListener("keydown", function (e) { if (e.key === "Enter") e.preventDefault(); });
+    only.addEventListener("change", filter);
+    zone.addEventListener("click", function (e) {
+      var bulk = e.target.closest("[data-lock-bulk]"), cat = e.target.closest("[data-cat-all]");
+      if (bulk) set(rows.filter(function (r) { return !r.label.hidden; }), bulk.getAttribute("data-lock-bulk") === "on");
+      if (cat) { var box = cat.closest("details"); set(rows.filter(function (r) { return r.parents.indexOf(box) >= 0 && !r.label.hidden; }), cat.getAttribute("data-cat-all") === "on"); }
+    });
   });
+  form.addEventListener("change", function (e) { if (e.target.name) recount(); });
 })();

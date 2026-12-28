@@ -31,7 +31,7 @@ pub async fn login(Extension(ctx): Extension<Ctx>, Json(c): Json<Credentials>) -
             .await.rows::<Value>().first().and_then(|r| text(r, "role"));
         if role.as_deref() != Some("admin") { return refuse(StatusCode::FORBIDDEN, "La connexion est temporairement désactivée."); }
     }
-    session(&found)
+    session(&found).await
 }
 
 pub async fn signup(Extension(ctx): Extension<Ctx>, Json(c): Json<Credentials>) -> Response {
@@ -45,7 +45,7 @@ pub async fn signup(Extension(ctx): Extension<Ctx>, Json(c): Json<Credentials>) 
     let res = supabase_fetch(&ctx, "/auth/v1/signup", Opts::post_anon(json!({ "email": email, "password": c.password, "data": { "username": username } }))).await;
     if !res.ok { return bad(&fr_auth_error(res.error.as_deref())); }
     match res.data.filter(|d| text(d, "access_token").is_some()) {
-        Some(d) => session(&d),
+        Some(d) => session(&d).await,
         None => (StatusCode::ACCEPTED, Json(json!({ "message": "Compte créé ! Clique sur le lien reçu par e-mail, puis connecte-toi." }))).into_response(),
     }
 }

@@ -118,6 +118,53 @@ pub async fn bans_tab(ctx: &Ctx) -> Markup {
     }
 }
 
+fn lock_item(key: &str, name: &str, help: &str, on: bool) -> Markup {
+    html! {
+        label class=(format!("ac-item ac-lock{}", if on { " on" } else { "" })) {
+            span class="ac-lock-top" { input type="checkbox" name=(key) checked[on]; b { (name) } (pill(if on { "err" } else { "ok" }, html! { (if on { "Bloqué" } else { "Actif" }) })) }
+            span class="muted small" { (help) }
+        }
+    }
+}
+
+/// Menus déroulants imbriqués : catégorie, sous-catégorie… dans l'ordre du catalogue.
+fn feature_tree(list: &[&crate::locks::FeatureCat], depth: usize, on_of: &dyn Fn(&str) -> bool) -> Markup {
+    let mut names: Vec<&str> = vec![];
+    for c in list.iter().filter(|c| c.chemin.len() > depth) {
+        if !names.contains(&c.chemin[depth].as_str()) { names.push(&c.chemin[depth]); }
+    }
+    html! {
+        @for name in names {
+            @let inside: Vec<&crate::locks::FeatureCat> = list.iter().copied().filter(|c| c.chemin.get(depth).is_some_and(|x| x == name)).collect();
+            @let total: usize = inside.iter().map(|c| c.features.len()).sum();
+            @let n = inside.iter().flat_map(|c| c.features.iter()).filter(|f| on_of(&crate::locks::feature_key(&f.id))).count();
+            details data-anim-details class=(format!("lock-app lock-node lock-cat{}", if n > 0 { " has-on" } else { "" })) {
+                summary {
+                    b { (name) }
+                    span class="muted small" { (total) " fonctionnalité" (if total > 1 { "s" } else { "" }) }
+                    span class="grow" {}
+                    span class="muted small lock-cat-n" { @if n > 0 { (n) " bloquée" (if n > 1 { "s" } else { "" }) } }
+                }
+                div class="feat-tools" {
+                    button type="button" class="chip" data-cat-all="on" { "Tout bloquer" }
+                    button type="button" class="chip" data-cat-all="off" { "Tout débloquer" }
+                }
+                (feature_tree(&inside, depth + 1, on_of))
+                @for c in inside.iter().filter(|c| c.chemin.len() == depth + 1) {
+                    div class="feat-grid" { @for f in &c.features {
+                        @let key = crate::locks::feature_key(&f.id);
+                        @if let Some(why) = &f.fixe {
+                            label class="feat-row fixed" title=(why) { input type="checkbox" disabled; span { (f.nom) small { "Toujours active. " (why) } } }
+                        } @else {
+                            label class="feat-row" { input type="checkbox" name=(key) checked[on_of(&key)]; span { (f.nom) } }
+                        }
+                    } }
+                }
+            }
+        }
+    }
+}
+
 // ---------------------------------------------------------------- Restrictions
 pub async fn settings_tab(ctx: &Ctx) -> Markup {
     // deux lectures : à elles seules, les fonctionnalités peuvent approcher la limite de 1000 lignes
@@ -143,14 +190,6 @@ pub async fn settings_tab(ctx: &Ctx) -> Markup {
             h2 { "Restrictions du site (" (active) " active" (if active > 1 { "s" } else { "" }) ")" }
             p class="muted small" { "Coche une catégorie pour bloquer la fonction : les boutons correspondants sont grisés pour tout le monde. Décoche pour la réactiver à tout moment. La connexion d’un compte administrateur n’est jamais bloquée." }
             form action="/actions/save-locks" method="post" class="ac-form" data-locks="" {
-                div class="lock-tools" {
-                    input class="ac-input" type="search" data-lock-search="" placeholder="Rechercher une restriction ou une fonctionnalité…" aria-label="Rechercher une restriction ou une fonctionnalité" autocomplete="off";
-                    label class="ac-check" { input type="checkbox" data-lock-only=""; " Bloquées seulement" }
-                    span class="muted small" data-lock-count="" role="status" {}
-                    button type="button" class="btn" data-lock-bulk="on" hidden { "Bloquer les résultats" }
-                    button type="button" class="btn" data-lock-bulk="off" hidden { "Débloquer les résultats" }
-                    button type="submit" class="btn btn-primary" { "Enregistrer les restrictions" }
-                }
                 h3 class="lock-h" { "Toute la suite (" (active_global) " active" (if active_global > 1 { "s" } else { "" }) ")" }
                 p class="muted small" { "Ces restrictions s’appliquent à " b { "toutes les applications" } " à la fois." }
                 div class="ac-list" { @for d in LOCK_DEFS.iter() {
@@ -160,59 +199,43 @@ pub async fn settings_tab(ctx: &Ctx) -> Markup {
                         span class="muted small" { (d.2) }
                     }
                 } }
-                h3 class="lock-h" { "Restrictions propres à chaque application (" (active_apps) " active" (if active_apps > 1 { "s" } else { "" }) ")" }
-                p class="muted small" { "Déplie une application pour bloquer uniquement ses rapports de bug, ses idées, ses téléchargements ou les fonctions internes du logiciel. Les restrictions de toute la suite ci-dessus s’y ajoutent." }
+                h3 class="lock-h" { "Restrictions propres à chaque application (" (active_apps + active_feats) " active" (if active_apps + active_feats > 1 { "s" } else { "" }) ")" }
+                p class="muted small" { "Déplie une application : ce qui concerne le site, puis les fonctionnalités du logiciel, avec leur propre recherche." }
                 div class="lock-apps" {
                     @for a in &apps {
-                        @let n = APP_LOCK_DEFS.iter().filter(|d| on_of(&app_lock_key(&a.slug, d.0))).count();
-                        details data-anim-details class=(format!("lock-app{}", if n > 0 { " has-on" } else { "" })) style=(crate::pages::public::theme_style(a)) open[n > 0] {
+                        @let draft = a.slug == crate::locks::FEATURE_APP;
+                        @let n = APP_LOCK_DEFS.iter().filter(|d| on_of(&app_lock_key(&a.slug, d.0))).count() + if draft { active_feats } else { 0 };
+                        details data-anim-details class=(format!("lock-app{}", if n > 0 { " has-on" } else { "" })) style=(crate::pages::public::theme_style(a)) {
                             summary {
                                 (app_icon(a, "lock-ico", None))
                                 b { (a.nom) }
-                                @if live.iter().any(|l| l.slug == a.slug && l.released()) { (pill("ok", html! { "Disponible" })) } @else if live.iter().any(|l| l.slug == a.slug && l.is_beta()) { (pill("violet", html! { "Bêta" })) } @else { (pill("neutral", html! { "Pas encore sortie" })) }
+                                @if live.iter().any(|l| l.slug == a.slug && l.released()) { (pill("ok", html! { "Disponible" })) } @else if live.iter().any(|l| l.slug == a.slug && l.is_beta()) { (pill("violet", html! { "Bêta" })) } @else { (pill("muted", html! { "En développement" })) }
                                 span class="grow" {}
                                 @if n > 0 { (pill("err", html! { (n) " bloquée" (if n > 1 { "s" } else { "" }) })) } @else { span class="muted small" { "Aucune restriction" } }
                             }
-                            div class="ac-list" { @for d in APP_LOCK_DEFS.iter() {
-                                @let key = app_lock_key(&a.slug, d.0);
-                                @let on = on_of(&key);
-                                label class=(format!("ac-item ac-lock{}", if on { " on" } else { "" })) {
-                                    span class="ac-lock-top" { input type="checkbox" name=(key) checked[on]; b { (d.1) } (pill(if on { "err" } else { "ok" }, html! { (if on { "Bloqué" } else { "Actif" }) })) }
-                                    span class="muted small" { (d.2) }
+                            details data-anim-details class="lock-app lock-node" {
+                                summary { b { "Sur le site" } span class="grow" {} span class="muted small" { "Bugs, idées, téléchargements" } }
+                                div class="ac-list" { @for d in APP_LOCK_DEFS.iter().filter(|d| !d.0.starts_with("feat_")) { (lock_item(&app_lock_key(&a.slug, d.0), d.1, d.2, on_of(&app_lock_key(&a.slug, d.0)))) } }
+                            }
+                            details data-anim-details class="lock-app lock-node" data-app-feats="" {
+                                summary { b { "Fonctionnalités du logiciel" } span class="grow" {} @if draft { span class="muted small" { (total_feats) " fonctionnalités" } } }
+                                div class="lock-tools" {
+                                    input class="ac-input" type="search" data-lock-search="" placeholder=(format!("Rechercher dans {}…", a.nom)) aria-label=(format!("Rechercher une fonctionnalité de {}", a.nom)) autocomplete="off";
+                                    label class="ac-check" { input type="checkbox" data-lock-only=""; " Bloquées seulement" }
+                                    span class="muted small" data-lock-count="" role="status" {}
+                                    button type="button" class="btn" data-lock-bulk="on" hidden { "Bloquer les résultats" }
+                                    button type="button" class="btn" data-lock-bulk="off" hidden { "Débloquer les résultats" }
                                 }
-                            } }
+                                div class="ac-list" { @for d in APP_LOCK_DEFS.iter().filter(|d| d.0.starts_with("feat_")) { (lock_item(&app_lock_key(&a.slug, d.0), d.1, d.2, on_of(&app_lock_key(&a.slug, d.0)))) } }
+                                @if draft {
+                                    p class="muted small lock-note" { "Une par une, pour Skript Draft " (catalog.version) " et les versions suivantes. Les fonctions « toujours actives » protègent les cours." }
+                                    div class="lock-apps lock-tree" { (feature_tree(&catalog.categories.iter().collect::<Vec<_>>(), 0, &on_of)) }
+                                }
+                            }
                         }
                     }
                 }
-                h3 class="lock-h" data-feat-title="" { "Fonctionnalités de Skript Draft (" (active_feats) " bloquée" (if active_feats > 1 { "s" } else { "" }) " sur " (total_feats) ")" }
-                p class="muted small" { "Classées de la plus visible à la plus cachée. Coche une fonctionnalité pour la bloquer dans Skript Draft " (catalog.version) " et les versions suivantes ; les versions plus anciennes ne les lisent pas. Les fonctions « toujours actives » protègent les cours." }
-                div class="lock-apps" {
-                    @for c in &catalog.categories {
-                        @let n = c.features.iter().filter(|f| is_on(f)).count();
-                        details class=(format!("lock-app lock-cat{}", if n > 0 { " has-on" } else { "" })) id=(format!("feat-{}", c.id)) {
-                            summary {
-                                b { (c.nom) }
-                                span class="muted small" { (c.features.len()) " fonctionnalité" (if c.features.len() > 1 { "s" } else { "" }) }
-                                span class="grow" {}
-                                span class="muted small lock-cat-n" { @if n > 0 { (n) " bloquée" (if n > 1 { "s" } else { "" }) } }
-                            }
-                            div class="feat-tools" {
-                                button type="button" class="chip" data-cat-all="on" { "Tout bloquer" }
-                                button type="button" class="chip" data-cat-all="off" { "Tout débloquer" }
-                            }
-                            div class="feat-grid" { @for f in &c.features {
-                                @let key = crate::locks::feature_key(&f.id);
-                                @if let Some(why) = &f.fixe {
-                                    label class="feat-row fixed" title=(why) { input type="checkbox" disabled; span { (f.nom) small { "Toujours active. " (why) } } }
-                                } @else {
-                                    @let on = on_of(&key);
-                                    label class="feat-row" { input type="checkbox" name=(key) checked[on]; span { (f.nom) } }
-                                }
-                            } }
-                        }
-                    }
-                }
-                div { button type="submit" class="btn btn-primary" { "Enregistrer les restrictions" } }
+                div class="lock-save" { button type="submit" class="btn btn-primary" { "Enregistrer les restrictions" } }
             }
         }
     }

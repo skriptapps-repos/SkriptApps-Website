@@ -85,3 +85,6 @@ Avant tout déploiement : `cargo generate-lockfile && cargo check`, corriger les
 - Admin > Configurations : toutes les applications restent affichées après un enregistrement.
 - Boutons Télécharger en couleur pleine.
 - Aucune migration SQL.
+
+- Admin > Restrictions : fonctionnalités rangées par application puis catégorie et sous-catégorie, recherche propre à chaque application, ouverture en fondu et glissement.
+- Restriction « Centre de notifications » par application ; l'API des applications renvoie le pseudo du compte.

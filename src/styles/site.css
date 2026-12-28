@@ -419,7 +419,11 @@ html[data-mode='dark'] .warn-box.warn-special, html[data-mode='amoled'] .warn-bo
 .feat-row:has(input:checked) { background: color-mix(in srgb, #dc2626 14%, transparent); font-weight: 600; }
 .feat-row.fixed { cursor: default; color: var(--muted); }
 .feat-row small { display: block; font-size: 11px; font-weight: 400; }
-.lock-cat { content-visibility: auto; contain-intrinsic-size: auto 46px; }
+.lock-node { margin: 6px 10px; }
+.lock-tools { margin: 10px; }
+.lock-tools { position: static; }
+.lock-note { padding: 0 12px; }
+.lock-save { position: sticky; bottom: 12px; z-index: 20; display: flex; justify-content: flex-end; }
 [data-locks] [hidden] { display: none !important; }
 @media (max-width: 700px) { .lock-tools { position: static; } }
 

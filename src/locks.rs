@@ -16,7 +16,7 @@ pub const LOCK_DEFS: [(&str, &str, &str); 10] = [
 ];
 
 /// Restrictions propres à CHAQUE application (clé en base : `app:<slug>:<suffixe>`)
-pub const APP_LOCK_DEFS: [(&str, &str, &str); 12] = [
+pub const APP_LOCK_DEFS: [(&str, &str, &str); 13] = [
     ("bugs_stable", "Rapports de bug (versions stables)", "Grise le formulaire de rapport de bug des versions stables de cette application."),
     ("bugs_beta", "Rapports de bug (versions bêta)", "Grise le formulaire de rapport de bug de la zone bêta de cette application."),
     ("ideas", "Nouvelles idées", "Refuse toute nouvelle idée de la boîte à idées pour cette application (les votes restent possibles)."),
@@ -29,6 +29,7 @@ pub const APP_LOCK_DEFS: [(&str, &str, &str); 12] = [
     ("feat_sync", "Logiciel : Synchronisation et partage amis", "Désactive l’envoi entre appareils et le partage de cours entre amis dans l’application."),
     ("feat_audio", "Logiciel : Synthèse et dictée vocale", "Désactive la lecture vocale et la dictée dans l’application."),
     ("feat_drawing", "Logiciel : Dessin et formes", "Désactive les outils de dessin et d’insertion de formes dans l’application."),
+    ("feat_notifications", "Logiciel : Centre de notifications", "Bloque l’accès au centre de notifications dans l’application."),
     ("feat_export", "Logiciel : Exportation de fichiers", "Désactive l’export PDF, Word et Pack Cours dans l’application."),
 ];
 
@@ -38,7 +39,7 @@ pub fn app_lock_key(slug: &str, k: &str) -> String { format!("app:{slug}:{k}") }
 #[derive(serde::Deserialize)]
 pub struct Feature { pub id: String, pub nom: String, #[serde(default)] pub fixe: Option<String> }
 #[derive(serde::Deserialize)]
-pub struct FeatureCat { pub id: String, pub nom: String, pub features: Vec<Feature> }
+pub struct FeatureCat { pub id: String, pub chemin: Vec<String>, pub features: Vec<Feature> }
 #[derive(serde::Deserialize)]
 pub struct Catalog { pub version: String, pub categories: Vec<FeatureCat> }
 
