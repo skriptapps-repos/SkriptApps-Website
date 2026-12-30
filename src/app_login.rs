@@ -132,8 +132,18 @@ fn bearer(h: &HeaderMap) -> &str {
     h.get("authorization").and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer ")).unwrap_or(&SUPABASE_ANON_KEY)
 }
 
+/// Rôle du porteur du jeton. L'identifiant est lu dans le jeton, puis la base vérifie la signature en répondant.
+async fn role_of(token: &str) -> Option<String> {
+    use base64::Engine;
+    let payload = base64::engine::general_purpose::URL_SAFE_NO_PAD.decode(token.split('.').nth(1)?).ok()?;
+    let claims: Value = serde_json::from_slice(&payload).ok()?;
+    let id = claims["sub"].as_str().filter(|id| crate::act::is_uuid(id))?;
+    let rows = rest_as(reqwest::Method::GET, &format!("/profiles?select=role&id=eq.{id}"), token, None).await?;
+    rows[0]["role"].as_str().map(String::from)
+}
+
 /// GET /api/app/status/:slug : fonctions bloquées, avertissements et annonces d'une application.
-/// Les lectures utilisent la clé publique (un jeton expiré ne doit rien masquer) ; le jeton ne sert qu'à reconnaître un admin.
+/// Les lectures utilisent la clé publique (un jeton expiré ne doit rien masquer) ; le jeton ne sert qu'à connaître le rôle.
 pub async fn app_status(Path(slug): Path<String>, headers: HeaderMap) -> Response {
     // le slug est validé avant d'entrer dans les requêtes
     if get_logiciel_by_slug(&slug).is_none() { return refuse(StatusCode::NOT_FOUND, "Application inconnue"); }
@@ -143,11 +153,11 @@ pub async fn app_status(Path(slug): Path<String>, headers: HeaderMap) -> Respons
     let news_q = format!("/announcements?select=id,scope,audience,title,message,level,starts_at,ends_at&scope=in.(all,{slug})&order=created_at.desc&limit=50");
     let anon: &str = &SUPABASE_ANON_KEY;
     let token = bearer(&headers);
-    let (locks, warnings, news, admin) = tokio::join!(
+    let (locks, warnings, news, role) = tokio::join!(
         rest_as(reqwest::Method::GET, &locks_q, anon, None),
         rest_as(reqwest::Method::GET, &warnings_q, anon, None),
         rest_as(reqwest::Method::GET, &news_q, anon, None),
-        async { token != anon && rest_as(reqwest::Method::POST, "/rpc/is_admin", token, Some(json!({}))).await == Some(Value::Bool(true)) },
+        async { if token == anon { None } else { role_of(token).await } },
     );
     // en cas d'échec, mieux vaut une erreur qu'une fausse réponse « rien n'est bloqué »
     let (Some(Value::Array(locks)), Some(Value::Array(warnings)), Some(Value::Array(news))) = (locks, warnings, news) else {
@@ -157,8 +167,9 @@ pub async fn app_status(Path(slug): Path<String>, headers: HeaderMap) -> Respons
     let active = |v: &Value| ms(v["starts_at"].as_str().unwrap_or("")) <= now && ms(v["ends_at"].as_str().unwrap_or("")) > now;
     let locked: Vec<&str> = locks.iter().filter_map(|l| l["key"].as_str()?.strip_prefix(prefix.as_str())).collect();
     let warnings: Vec<&Value> = warnings.iter().filter(|w| active(w)).collect();
-    // une annonce réservée à un rôle ne part pas vers tout le monde
-    let news: Vec<&Value> = news.iter().filter(|a| active(a) && match a["audience"].as_str().unwrap_or("") { "" | "all" => true, "admin" => admin, _ => false }).collect();
+    // une annonce réservée à un rôle ne part qu'à ce rôle et aux rôles au-dessus
+    let admin = role.as_deref() == Some("admin");
+    let news: Vec<&Value> = news.iter().filter(|a| active(a) && crate::announcements::audience_allows(a["audience"].as_str().unwrap_or(""), role.as_deref())).collect();
     Json(json!({ "app": slug, "locked_features": locked, "warnings": warnings, "announcements": news, "admin": admin })).into_response()
 }
 

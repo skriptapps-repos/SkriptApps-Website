@@ -12,9 +12,9 @@ use crate::users::get_rarity;
 use axum::response::Response;
 use maud::{html, Markup};
 
-pub const ALL_TABS: [(&str, &str, &str); 11] = [
+pub const ALL_TABS: [(&str, &str, &str); 12] = [
     ("members", "Membres & candidatures", "admin"), ("bans", "Bannissements", "admin"), ("announcements", "Annonces", "admin"), ("warnings", "Avertissements", "admin"),
-    ("settings", "Restrictions", "admin"), ("changelogs", "Versions et changelogs", "admin"), ("news", "Actualités", "admin"),
+    ("settings", "Restrictions", "admin"), ("changelogs", "Versions et changelogs", "admin"), ("downloads", "Téléchargements", "admin"), ("news", "Actualités", "admin"),
     ("bugs", "Bugs", "staff"), ("ideas", "Boîte à idées", "staff"), ("reports", "Signalements", "staff"), ("help", "Forum d’aide", "staff"),
 ];
 
@@ -41,6 +41,7 @@ pub async fn admin(ctx: &Ctx, q: &Q) -> Response {
         "warnings" => super::admin2::warnings_tab(ctx).await,
         "settings" => super::admin2::settings_tab(ctx).await,
         "changelogs" => changelogs_tab(ctx, &app_f, &first(q, "cfg")).await,
+        "downloads" => downloads_tab(ctx).await,
         "news" => super::admin2::news_tab(ctx).await,
         "bugs" => super::admin2::bugs_tab(ctx, &app_f).await,
         "ideas" => super::admin2::ideas_tab(ctx, &app_f).await,
@@ -244,6 +245,74 @@ pub fn changelog_fields(c: Option<&serde_json::Value>, default_app: &str) -> Mar
         label class="ac-field" {
             span { "Contenu (« ## Nouveautés », « ## Modifications », « ## Corrections » puis une puce « - » par ligne)" }
             textarea class="ac-input" name="content" maxlength="10000" placeholder="## Nouveautés\n- Palette de commandes\n## Corrections\n- Correction du PDF" { (g("content")) }
+        }
+    }
+}
+
+async fn downloads_tab(ctx: &Ctx) -> Markup {
+    use crate::downloads::{fetch, repos, tally, VersionLinks, KINDS};
+    let res = rest(ctx, "/changelogs?order=published_at.desc&limit=200", Opts::default()).await;
+    let mut versions: Vec<VersionLinks> = res.rows::<serde_json::Value>().iter().map(|c| {
+        let g = |k: &str| c.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+        let channel = if g("channel") == "beta" { "beta".into() } else { "stable".into() };
+        VersionLinks { app: g("app"), version: g("version"), channel, urls: ["download_url", "portable_url", "mac_url", "mac_portable_url", "linux_url", "linux_portable_url"].map(g) }
+    }).collect();
+    // versions inscrites dans le code du site, si la base ne les a pas
+    for app in crate::data::get_all_logiciels() {
+        for v in &app.versions {
+            if versions.iter().any(|x| x.app == app.slug && x.version == v.version) { continue; }
+            let url = |f: Option<&crate::data::FileRef>| f.map(|f| f.url.clone()).unwrap_or_default();
+            versions.push(VersionLinks { app: app.slug.clone(), version: v.version.clone(), channel: "stable".into(),
+                urls: [v.setup.url.clone(), url(v.portable.as_ref()), url(v.mac_setup.as_ref()), url(v.mac_portable.as_ref()), url(v.linux_setup.as_ref()), url(v.linux_portable.as_ref())] });
+        }
+    }
+    let mut assets = Vec::new();
+    let mut errors = Vec::new();
+    for repo in repos(&versions) {
+        match fetch(&repo).await {
+            Ok(list) => assets.extend(list),
+            Err(e) => errors.push(format!("{repo} : {e}")),
+        }
+    }
+    let (rows, others) = tally(&versions, &assets);
+    let apps: std::collections::BTreeSet<&str> = rows.iter().map(|r| r.app.as_str()).collect();
+    let total: u64 = assets.iter().map(|a| a.count).sum();
+    html! {
+        section class="ac-card" {
+            h2 { "Téléchargements" }
+            p class="muted small" { "Compteurs des Releases GitHub, tous les téléchargements depuis la publication de chaque fichier. « — » : pas de fichier, ou fichier hébergé ailleurs que sur GitHub." }
+            @for e in &errors { p class="ac-warn" role="alert" { "Lecture impossible — " (e) } }
+            @if errors.is_empty() { p { b { (total) } " téléchargements au total" } }
+        }
+        @for app in apps {
+            section class="ac-card" {
+                h3 { (scope_label(app)) }
+                div class="dl-table" {
+                    table {
+                        thead { tr { th { "Version" } @for (os, kind) in KINDS { th { (os) br; (kind) } } th { "Total" } } }
+                        tbody {
+                            @for r in rows.iter().filter(|r| r.app == app) {
+                                tr {
+                                    th scope="row" { (r.version) @if r.channel == "beta" { " " (pill("violet", html! { "Bêta" })) } }
+                                    @for c in r.counts { td { @if let Some(n) = c { (n) } @else { span class="muted" { "—" } } } }
+                                    td { b { (r.total()) } }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        @if !others.is_empty() {
+            section class="ac-card" {
+                h3 { "Autres fichiers publiés sur GitHub" }
+                div class="dl-table" {
+                    table {
+                        thead { tr { th { "Release" } th { "Fichier" } th { "Téléchargements" } } }
+                        tbody { @for a in &others { tr { th scope="row" { (a.tag) } td { (a.name) } td { (a.count) } } } }
+                    }
+                }
+            }
         }
     }
 }

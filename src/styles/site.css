@@ -427,7 +427,30 @@ html[data-mode='dark'] .warn-box.warn-special, html[data-mode='amoled'] .warn-bo
 [data-locks] [hidden] { display: none !important; }
 @media (max-width: 700px) { .lock-tools { position: static; } }
 
-/* 4.8 : boutons Télécharger francs (couleur pleine, texte lisible, clair comme sombre) */
-a.dl-btn, a.dl-btn:hover { background: linear-gradient(135deg, color-mix(in srgb, var(--app-accent, var(--accent)) 88%, #000), color-mix(in srgb, var(--app-accent2, var(--accent-2)) 82%, #000)) !important; color: #fff !important; border: 1px solid transparent !important; font-weight: 700; box-shadow: 0 4px 14px color-mix(in srgb, var(--app-accent, var(--accent)) 45%, transparent); }
-a.dl-btn:hover { filter: brightness(1.12); }
+/* 4.9 : boutons Télécharger identiques à celui de la dernière version, en haut à droite (repos et survol) */
+html a.dl-btn, html a.dl-btn:hover, html[data-anim-level] a.dl-btn:hover {
+  background-color: transparent !important;
+  background-image: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent)) !important;
+  background-size: 200% 100% !important; background-repeat: repeat-x !important;
+  border: 0 !important; color: #fff !important; filter: none; transform: none !important;
+}
+html a.dl-btn { position: relative; isolation: isolate; overflow: hidden; box-shadow: none; transition: box-shadow 0.35s ease; animation: gradFlow 4s linear infinite; }
+html a.dl-btn:hover { box-shadow: 0 6px 18px color-mix(in srgb, var(--accent-2) 38%, transparent) !important; }
+html[data-anim='on'] a.dl-btn:not(:disabled):hover { animation: gradFlow 4s linear infinite; }
+a.dl-btn::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.35s ease;
+  background: linear-gradient(90deg, #6d28d9, #db2777, #f97316, #db2777, #6d28d9) 0 0 / 200% 100% repeat-x;
+  animation: gradFlow 2.4s linear infinite paused;
+}
+a.dl-btn:hover::before { opacity: 1; animation-play-state: running; }
 a.dl-btn small { opacity: 1; }
+
+/* 4.9 : plus de liserés autour des boutons à dégradé. Sous une bordure transparente, le dégradé se répétait
+   et la couleur du bord opposé apparaissait (traits roses à gauche, à droite, en haut et en bas). */
+html .btn, html .top-btn, html .chip, html .seg, html .seg-group, html .rb-tab, html .side-btn, html .ac-tab, html button, html a[class*='btn'], html span[class*='btn'] { background-origin: border-box !important; }
+
+/* 4.9 : tableau des téléchargements (panel admin) */
+.dl-table { overflow-x: auto; }
+.dl-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.dl-table th, .dl-table td { padding: 8px 10px; text-align: right; border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dl-table th:first-child { text-align: left; }

@@ -3,18 +3,39 @@ use crate::ctx::Ctx;
 use crate::format::{ms, now_ms};
 use crate::sb::{rest, Announcement, Opts};
 
-/// `role` : rôle du visiteur connecté (None = visiteur anonyme). Une bannière ciblée n'est montrée qu'à son public ("all" ou vide = tout le monde).
+/// Public d'une annonce, du plus large au plus restreint : chaque rôle voit aussi ce qui vise un rôle moins élevé.
+/// Tout le monde ⊃ bêta-testeurs (+ modérateurs, admins) ⊃ modérateurs (+ admins) ⊃ administrateurs.
+pub fn audience_allows(audience: &str, role: Option<&str>) -> bool {
+    let rank = |r: &str| match r { "admin" => 3, "moderator" => 2, "beta" => 1, _ => 0 };
+    let needed = match audience { "" | "all" => 0, "beta" => 1, "moderator" => 2, "admin" => 3, _ => return false };
+    role.map_or(0, rank) >= needed
+}
+
+/// `role` : rôle du visiteur connecté (None = visiteur anonyme).
 pub async fn get_active_announcements(ctx: &Ctx, role: Option<&str>) -> Vec<Announcement> {
     let r = rest(ctx, "/announcements?select=*&order=created_at.desc&limit=50", Opts::anon()).await;
     let now = now_ms();
     let rank = |l: &str| match l { "high" => 0, "special" => 1, "medium" => 2, _ => 3 };
-    let visible = |aud: &str| aud.is_empty() || aud == "all" || role == Some(aud);
     let mut v: Vec<Announcement> = r.rows::<Announcement>().into_iter()
-        .filter(|a| ms(&a.starts_at) <= now && ms(&a.ends_at) > now && visible(&a.audience) && matches!(a.scope.as_str(), "" | "all" | "site")).collect();
+        .filter(|a| ms(&a.starts_at) <= now && ms(&a.ends_at) > now && audience_allows(&a.audience, role) && matches!(a.scope.as_str(), "" | "all" | "site")).collect();
     v.sort_by_key(|a| rank(&a.level));
     v
 }
 
+
+#[cfg(test)]
+mod tests {
+    use super::audience_allows;
+    #[test]
+    fn hierarchie_des_publics() {
+        let roles = [None, Some("user"), Some("beta"), Some("moderator"), Some("admin")];
+        let seen = |a: &str| roles.map(|r| audience_allows(a, r));
+        assert_eq!(seen("all"), [true; 5]);
+        assert_eq!(seen("beta"), [false, false, true, true, true]);
+        assert_eq!(seen("moderator"), [false, false, false, true, true]);
+        assert_eq!(seen("admin"), [false, false, false, false, true]);
+    }
+}
 
 // ---------------------------------------------------------------- Avertissements (site 4.3)
 use maud::{html, Markup};

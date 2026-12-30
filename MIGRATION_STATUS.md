@@ -88,3 +88,11 @@ Avant tout déploiement : `cargo generate-lockfile && cargo check`, corriger les
 
 - Admin > Restrictions : fonctionnalités rangées par application puis catégorie et sous-catégorie, recherche propre à chaque application, ouverture en fondu et glissement.
 - Restriction « Centre de notifications » par application ; l'API des applications renvoie le pseudo du compte.
+
+
+## Version 4.9
+- Boutons à dégradé : plus de liserés roses sur les bords.
+- Boutons de téléchargement identiques à celui de la dernière version (repos et survol).
+- Annonces (site et applications) : Tout le monde ; Bêta-testeurs (avec modérateurs et admins) ; Modérateurs (avec admins) ; Administrateurs seuls.
+- Admin > Téléchargements : nombre par version, système et type (compteurs GitHub ; secret `GITHUB_TOKEN` facultatif).
+- Blocages : six fonctions du bloc Code de Skript Draft 1.5.1b4.
