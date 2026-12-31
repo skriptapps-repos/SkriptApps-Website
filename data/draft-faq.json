@@ -1,0 +1,178 @@
+[
+ {
+  "nom": "Mes cours et fichiers",
+  "sous": [
+   {
+    "nom": "Enregistrement et stockage",
+    "questions": [
+     {
+      "q": "Où sont enregistrés mes cours ?",
+      "r": "Dans « Documents/Skript Apps/Skript Draft », ou dans le dossier choisi dans Paramètres > Stockage. Une copie de sécurité reste dans Documents."
+     },
+     {
+      "q": "Comment enregistrer ?",
+      "r": "L’enregistrement est automatique. Ctrl+S (⌘S sur Mac) force un enregistrement immédiat."
+     },
+     {
+      "q": "Comment retrouver une ancienne version ?",
+      "r": "Utilise « Restaurer une version précédente » sur le cours concerné : l’application garde des copies de secours."
+     }
+    ]
+   },
+   {
+    "nom": "Import et export",
+    "questions": [
+     {
+      "q": "Quels fichiers puis-je importer ?",
+      "r": "Les documents .docx, .pdf, .txt et .md, ainsi que les cours .skdt et .cahier."
+     },
+     {
+      "q": "Comment exporter en PDF ?",
+      "r": "Bouton « PDF » en haut à droite. Sous macOS et Linux, choisis « Enregistrer au format PDF » dans la fenêtre d’impression."
+     },
+     {
+      "q": "Comment exporter en Word ?",
+      "r": "Menu « Fichier » > « Exporter en Word (.docx) »."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "Écrire et mettre en page",
+  "sous": [
+   {
+    "nom": "Texte",
+    "questions": [
+     {
+      "q": "Comment créer un titre ?",
+      "r": "Choisis « Titre 1 » à « Titre 3 » dans les styles, ou tape # suivi d’un espace en début de ligne."
+     },
+     {
+      "q": "Comment chercher dans tout le classeur ?",
+      "r": "Appuie sur Ctrl+Maj+F."
+     },
+     {
+      "q": "Comment retrouver une commande ?",
+      "r": "Appuie sur Alt+Q et tape son nom."
+     }
+    ]
+   },
+   {
+    "nom": "Images, dessins et formes",
+    "questions": [
+     {
+      "q": "Comment rogner une image, un dessin ou une forme ?",
+      "r": "Clic droit sur l’objet > Rogner, puis tire les 8 poignées."
+     },
+     {
+      "q": "Puis-je annuler un rognage ?",
+      "r": "Oui avec Ctrl+Z. Pour un dessin ou une forme, clic droit > « Annuler le rognage » le fait aussi plus tard. Une image rognée perd la partie retirée."
+     },
+     {
+      "q": "Comment dessiner ?",
+      "r": "Ouvre l’onglet « Dessin » ou appuie sur Ctrl+Maj+D."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "Bloc Code",
+  "sous": [
+   {
+    "nom": "Écrire du code",
+    "questions": [
+     {
+      "q": "Comment changer le langage d’un bloc de code ?",
+      "r": "Clique sur le bouton en haut à droite du bloc, cherche le langage puis choisis-le. « Automatique » revient à la détection."
+     },
+     {
+      "q": "Comment désactiver la détection du langage ?",
+      "r": "Paramètres > Éditeur > Bloc Code."
+     },
+     {
+      "q": "Que veulent dire les messages sous le code ?",
+      "r": "Ce sont les erreurs et avertissements trouvés. Clique sur une ligne pour lire l’explication et placer le curseur."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "Réviser",
+  "sous": [
+   {
+    "nom": "Caches et mode révision",
+    "questions": [
+     {
+      "q": "Comment masquer un passage à apprendre ?",
+      "r": "Sélectionne-le puis clique sur « Masquer pour réviser »."
+     },
+     {
+      "q": "Comment tout révéler ?",
+      "r": "Utilise « Tout révéler » dans la barre du bas."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "Compte, sécurité et IA",
+  "sous": [
+   {
+    "nom": "Compte",
+    "questions": [
+     {
+      "q": "À quoi sert le compte ?",
+      "r": "À envoyer des cours entre tes appareils et à des amis. L’application fonctionne sans compte."
+     },
+     {
+      "q": "Où changer mon pseudo ?",
+      "r": "Sur le site, depuis « Gérer le compte »."
+     }
+    ]
+   },
+   {
+    "nom": "Mots de passe",
+    "questions": [
+     {
+      "q": "J’ai oublié le mot de passe d’un cours",
+      "r": "Il ne peut pas être récupéré : un cours protégé est chiffré."
+     },
+     {
+      "q": "Pourquoi mon mot de passe est-il refusé après plusieurs essais ?",
+      "r": "Après trois essais manqués, rouvre l’application pour réessayer."
+     }
+    ]
+   },
+   {
+    "nom": "Assistant IA",
+    "questions": [
+     {
+      "q": "Comment activer l’assistant IA ?",
+      "r": "Dans Paramètres > IA, choisis Groq, Gemini ou OpenRouter et colle ta clé API."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "Dépannage",
+  "sous": [
+   {
+    "nom": "Fonctions et affichage",
+    "questions": [
+     {
+      "q": "Pourquoi une fonction est-elle grisée ?",
+      "r": "Elle a été bloquée par l’administrateur du site."
+     },
+     {
+      "q": "Comment changer de thème ?",
+      "r": "Dans Paramètres > Apparence, ou avec le bouton de thème de l’onglet « Affichage »."
+     }
+    ]
+   }
+  ]
+ }
+]

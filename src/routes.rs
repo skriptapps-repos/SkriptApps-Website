@@ -54,6 +54,7 @@ async fn latest(Extension(ctx): Extension<Ctx>, Path(slug): Path<String>) -> Res
 async fn download(Extension(ctx): Extension<Ctx>, Path(slug): Path<String>) -> Response { public::download(&ctx, &slug).await }
 async fn archives(Extension(ctx): Extension<Ctx>, Path(slug): Path<String>) -> Response { public::archives(&ctx, &slug).await }
 async fn app_changelogs(Extension(ctx): Extension<Ctx>, Path(slug): Path<String>) -> Response { public::app_changelogs(&ctx, &slug).await }
+async fn app_help(Extension(ctx): Extension<Ctx>, Path(slug): Path<String>) -> Response { public::app_help(&ctx, &slug).await }
 async fn fallback(Extension(ctx): Extension<Ctx>) -> Response { ui::not_found(&ctx).await }
 
 // ---------------------------------------------------------------- feuilles de style (src/styles/*.css, servies telles quelles)
@@ -235,6 +236,7 @@ pub fn router() -> Router {
         .route("/:slug/download", get(download))
         .route("/:slug/archives", get(archives))
         .route("/:slug/changelogs", get(app_changelogs))
+        .route("/:slug/aide", get(app_help))
         .fallback(fallback)
         .layer(from_fn(session_layer))
 }

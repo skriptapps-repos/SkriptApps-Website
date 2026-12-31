@@ -454,3 +454,19 @@ html .btn, html .top-btn, html .chip, html .seg, html .seg-group, html .rb-tab, 
 .dl-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .dl-table th, .dl-table td { padding: 8px 10px; text-align: right; border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .dl-table th:first-child { text-align: left; }
+/* 4.10 : sections pliables (téléchargements, FAQ de l'application), idées closes */
+.dl-app > summary, .faq details > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; }
+.dl-app > summary::-webkit-details-marker, .faq details > summary::-webkit-details-marker { display: none; }
+.dl-app > summary::before, .faq details > summary::before { content: '▸'; flex: none; transition: transform .25s ease; }
+.dl-app[open] > summary::before, .faq details[open] > summary::before { transform: rotate(90deg); }
+.dl-app > summary { font-size: 1.1rem; font-weight: 700; }
+.faq-search { width: 100%; margin: 6px 0 10px; }
+.faq [hidden] { display: none !important; }
+.faq details { border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.faq details > summary { padding: 10px 2px; }
+.faq .faq-cat > summary { font-weight: 800; font-size: 1.05rem; }
+.faq .faq-sub { margin-left: 14px; }
+.faq .faq-sub > summary { font-weight: 700; }
+.faq .faq-q { margin-left: 14px; }
+.faq-a { margin: 0 0 12px 20px; }
+.ac-vote.is-closed { opacity: .55; cursor: default; }

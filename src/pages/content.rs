@@ -3,7 +3,7 @@ use super::common::*;
 use crate::components::*;
 use crate::config::SUPABASE_URL;
 use crate::ctx::Ctx;
-use crate::format::{bug_status_label, feature_status_label, fmt_date, fmt_date_time, release_type_label, severity_label};
+use crate::format::{idea_closed, bug_status_label, feature_status_label, fmt_date, fmt_date_time, release_type_label, severity_label};
 use crate::data::{get_all_logiciels, get_logiciel_by_slug, DB_APP_SLUG};
 use crate::locks::{get_app_locks, get_locks};
 use crate::sb::{get_current_profile, rest, Auth, Opts};
@@ -117,17 +117,23 @@ pub async fn roadmap(ctx: &Ctx, q: &Q) -> Response {
                     }
                 } @else { p class="muted" { a href="/login?next=/roadmap" { "Connecte-toi" } " pour proposer une idée ou voter." } }
             }
+            @for (label, closed, empty) in [("Idées ouvertes", false, "Aucune idée ouverte : lance-toi !"), ("Idées fermées", true, "Aucune idée fermée.")] {
+            @let group: Vec<&Value> = ideas.iter().filter(|i| idea_closed(&jv(i, "status")) == closed).collect();
             section {
-                h2 class="sec-title" { "Idées (" (ideas.len()) ")" }
-                @if ideas.is_empty() { p class="muted" { "Aucune idée pour l’instant : lance-toi !" } } @else {
-                    div class="ac-list" { @for f in &ideas {
+                h2 class="sec-title" { (label) " (" (group.len()) ")" }
+                @if closed && !group.is_empty() { p class="muted small" { "Terminées ou refusées : les votes sont clos." } }
+                @if group.is_empty() { p class="muted" { (empty) } } @else {
+                    div class="ac-list" { @for f in &group {
                         @let id = jv(f, "id");
                         @let v = my_vote.get(&id).copied().unwrap_or(0);
                         @let status = jv(f, "status");
                         @let vc = jn(f, "votes_count");
                         article id=(format!("idee-{id}")) class="ac-item ac-idea" {
                             div class="ac-votes" {
-                                @if profile.is_some() {
+                                @if closed {
+                                    span class="ac-vote is-closed" title="Votes clos" { span aria-hidden="true" { "▲" } b { (jn(f, "votes_up")) } }
+                                    span class="ac-vote down is-closed" title="Votes clos" { span aria-hidden="true" { "▼" } b { (jn(f, "votes_down")) } }
+                                } @else if profile.is_some() {
                                     form action="/actions/vote-feature" method="post" { (hid("feature_id", &id)) (hid("value", "1")) button type="submit" class=(format!("ac-vote{}", if v == 1 { " on" } else { "" })) aria-pressed=(if v == 1 { "true" } else { "false" }) aria-label="Voter pour" { span aria-hidden="true" { "▲" } b { (jn(f, "votes_up")) } } }
                                     form action="/actions/vote-feature" method="post" { (hid("feature_id", &id)) (hid("value", "-1")) button type="submit" class=(format!("ac-vote down{}", if v == -1 { " on" } else { "" })) aria-pressed=(if v == -1 { "true" } else { "false" }) aria-label="Voter contre" { span aria-hidden="true" { "▼" } b { (jn(f, "votes_down")) } } }
                                 } @else {
@@ -137,7 +143,7 @@ pub async fn roadmap(ctx: &Ctx, q: &Q) -> Response {
                             }
                             div class="grow" {
                                 div class="ac-meta" {
-                                    @if jo(f, "pinned_at").is_some() { (pill("violet", html! { "📌 Épinglée" })) }
+                                    @if !closed && jo(f, "pinned_at").is_some() { (pill("violet", html! { "📌 Épinglée" })) }
                                     (pill("neutral", html! { (app_label(&jo(f, "app").unwrap_or_else(|| DB_APP_SLUG.to_string()))) }))
                                     (pill(feature_tone(&status), html! { (feature_status_label(&status)) }))
                                     span { "Score : " (if vc > 0 { format!("+{vc}") } else { vc.to_string() }) }
@@ -155,6 +161,7 @@ pub async fn roadmap(ctx: &Ctx, q: &Q) -> Response {
                     } }
                 }
             }
+            }
         }
     };
     render(ctx, Page::titled("Boîte à idées & feuille de route", body)).await
@@ -165,7 +172,7 @@ pub async fn changelogs(ctx: &Ctx, q: &Q) -> Response {
     let is_beta = profile.as_ref().map(|p| p.role == "beta" || p.role == "admin").unwrap_or(false);
     let apps = crate::app_data::get_all_apps_live(ctx).await;
     // filtre par application (?app=skript-draft) ; sans paramètre : toutes les applications sorties
-    let app_f = { let a = opt(q, "app").unwrap_or_default(); if get_logiciel_by_slug(&a).is_some() { a } else { String::new() } };
+    let app_f = { let a = opt(q, "app").unwrap_or_default(); if a == "site" || get_logiciel_by_slug(&a).is_some() { a } else { String::new() } };
     let filt = if app_f.is_empty() { String::new() } else { format!("&app=eq.{app_f}") };
     let beta_q = format!("/changelogs?channel=eq.beta&is_published=eq.true{filt}&order=published_at.desc&limit=100");
     let stable_q = format!("/changelogs?channel=eq.stable&is_published=eq.true{filt}&order=published_at.desc&limit=100");
@@ -179,11 +186,12 @@ pub async fn changelogs(ctx: &Ctx, q: &Q) -> Response {
     let row_app = |c: &Value| jo(c, "app").unwrap_or_else(|| DB_APP_SLUG.to_string());
     let mut seen: Vec<String> = vec![];
     let firsts: Vec<bool> = stable.iter().map(|c| { let a = row_app(c); if seen.contains(&a) { false } else { seen.push(a); true } }).collect();
-    let chip_list: Vec<(String, String)> = apps.iter().filter(|a| a.released()).map(|a| (a.slug.clone(), a.court.clone())).collect();
+    let mut chip_list: Vec<(String, String)> = vec![("site".to_string(), "Site internet".to_string())];
+    chip_list.extend(apps.iter().filter(|a| a.released()).map(|a| (a.slug.clone(), a.court.clone())));
     let body = html! {
         div class="ac-wrap page-in" {
-            section class="panel ac-head" { div class="grow" { h1 { "Changelogs" } p class="muted" { "Toutes les versions stables publiées des applications de la suite Skript Apps. Les applications qui ne sont pas encore sorties n’ont pas encore de versions." } } }
-            @if chip_list.len() > 1 { (app_chips("/changelogs", &app_f, "Toutes les applications", &chip_list)) }
+            section class="panel ac-head" { div class="grow" { h1 { "Changelogs" } p class="muted" { "Toutes les versions stables publiées du site internet et des applications de la suite Skript Apps. Les applications qui ne sont pas encore sorties n’ont pas encore de versions." } } }
+            (app_chips("/changelogs", &app_f, "Toute la suite", &chip_list))
             @if is_beta {
                 aside class="ac-card vip" role="note" {
                     h3 { "Zone Bêta-Testeur" }
@@ -194,7 +202,7 @@ pub async fn changelogs(ctx: &Ctx, q: &Q) -> Response {
                             (format!("{} version{s} bêta disponible{s}, la dernière étant {name} v{}.", beta.len(), jv(&beta[0], "version")))
                         }
                         @else { "Aucune version bêta publiée pour l’instant." }
-                        " " a href="/dashboard#beta" class="ac-underline" { "Ouvrir la zone Bêta-Testeur" }
+                        " " a href="/beta" class="ac-underline" { "Ouvrir la zone Bêta-Testeur" }
                     }
                 }
             }
@@ -206,7 +214,7 @@ pub async fn changelogs(ctx: &Ctx, q: &Q) -> Response {
                     @let locked = if first { al.dl_stable } else { al.dl_old };
                     article id=(format!("v{}", jv(c, "version"))) class="ac-item" {
                         div class="ac-meta" {
-                            @if let Some(a) = get_logiciel_by_slug(&slug) { (pill("neutral", html! { (a.nom) })) }
+                            (pill("neutral", html! { (scope_label(&slug)) }))
                             (pill(if first { "violet" } else { "neutral" }, html! { "v" (jv(c, "version")) }))
                             (pill("neutral", html! { (release_type_label(&jv(c, "release_type"))) }))
                             @if first { (pill("ok", html! { "Dernière version" })) }
@@ -260,7 +268,7 @@ pub async fn help(ctx: &Ctx, q: &Q) -> Response {
                     }
                 } @else { p class="muted" { a href="/login?next=/help" { "Connecte-toi" } " pour poser une question ou répondre." } }
             }
-            (app_chips("/help", &app_f, "Toutes les applications", &scope_chips()))
+            (app_chips("/help", &app_f, "Toute la suite", &scope_chips()))
             section {
                 h2 class="sec-title" { "Sujets (" (posts.len()) ")" }
                 @if posts.is_empty() { p class="muted" { "Aucun sujet pour l’instant." } } @else {

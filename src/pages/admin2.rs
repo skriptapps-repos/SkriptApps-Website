@@ -1,4 +1,5 @@
 //! /admin : onglets Bannissements, Annonces, Restrictions, Actualités, Bugs, Idées, Signalements, Forum d'aide
+use crate::format::idea_closed;
 use super::content::{jn, jo, jv};
 use crate::components::*;
 use crate::config::SUPABASE_URL;
@@ -517,11 +518,14 @@ pub async fn ideas_tab(ctx: &Ctx, app_f: &str) -> Markup {
     let status_opts = opts(&[("under_review", "À l’étude"), ("planned", "Planifié"), ("in_progress", "En cours"), ("completed", "Terminé"), ("declined", "Refusé")]);
     html! {
         (admin_chips("ideas", app_f, true))
+        @for (label, closed) in [("Idées ouvertes", false), ("Idées fermées", true)] {
+        @let group: Vec<&Value> = ideas.iter().filter(|i| idea_closed(&jv(i, "status")) == closed).collect();
         section class="ac-card" {
-            h2 { "Idées de la communauté (" (ideas.len()) ")" }
-            @if ideas.is_empty() { p class="muted" { "Aucune idée proposée." } } @else {
-                div class="ac-list" { @for f in &ideas {
-                    @let pinned = jo(f, "pinned_at").is_some(); @let st = jv(f, "status"); @let id = jv(f, "id");
+            h2 { (label) " (" (group.len()) ")" }
+            p class="muted small" { (if closed { "Statut Terminé ou Refusé : ni vote ni épinglage." } else { "Statut À l’étude, Planifié ou En cours." }) }
+            @if group.is_empty() { p class="muted" { "Aucune idée." } } @else {
+                div class="ac-list" { @for f in &group {
+                    @let pinned = !closed && jo(f, "pinned_at").is_some(); @let st = jv(f, "status"); @let id = jv(f, "id");
                     article class="ac-item" {
                         div class="ac-meta" {
                             (pill("neutral", html! { (app_name(&jo(f, "app").unwrap_or_else(|| crate::data::DB_APP_SLUG.to_string()))) }))
@@ -538,7 +542,7 @@ pub async fn ideas_tab(ctx: &Ctx, app_f: &str) -> Markup {
                             div style="min-width:200px" { (select("status", &status_opts, &st, "Choisir…", false, "")) }
                             button type="submit" class="btn" { "Mettre à jour" }
                         }
-                        form action="/actions/toggle-pin-idea" method="post" { (hid("id", &id)) (hid("pin", if pinned { "0" } else { "1" })) button type="submit" class="btn" { (if pinned { "📌 Désépingler" } else { "📌 Épingler en haut du fil" }) } }
+                        @if !closed { form action="/actions/toggle-pin-idea" method="post" { (hid("id", &id)) (hid("pin", if pinned { "0" } else { "1" })) button type="submit" class="btn" { (if pinned { "📌 Désépingler" } else { "📌 Épingler en haut du fil" }) } } }
                         form action="/actions/save-idea-note" method="post" class="ac-form" {
                             (hid("feature_id", &id))
                             label class="ac-field" { span { "📝 Note pour l’auteur de l’idée (visible par lui seul, vide = supprimer)" } textarea class="ac-input" name="note" maxlength="1000" style="min-height:70px" { (notes.get(&id).cloned().unwrap_or_default()) } }
@@ -548,6 +552,7 @@ pub async fn ideas_tab(ctx: &Ctx, app_f: &str) -> Markup {
                     }
                 } }
             }
+        }
         }
     }
 }

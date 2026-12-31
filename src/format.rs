@@ -136,6 +136,8 @@ pub fn bug_status_label(r: &str) -> &'static str {
 pub fn feature_status_label(r: &str) -> &'static str {
     match r { "planned" => "Planifié", "in_progress" => "En cours", "completed" => "Terminé", "declined" => "Refusé", _ => "À l’étude" }
 }
+/// Une idée reste ouverte tant qu'elle n'est ni terminée ni refusée.
+pub fn idea_closed(status: &str) -> bool { matches!(status, "completed" | "declined") }
 pub fn release_type_label(r: &str) -> &'static str {
     match r { "minor" => "Mineure", "patch" => "Correctif", "hotfix" => "Hotfix", "beta" => "Bêta", _ => "Majeure" }
 }

@@ -33,7 +33,7 @@ pub async fn admin(ctx: &Ctx, q: &Q) -> Response {
         async { if is_admin { supabase_count(ctx, "/profiles").await } else { z.await } },
         supabase_count(ctx, "/bug_reports?status=eq.open"),
         async { if is_admin { supabase_count(ctx, "/profiles?beta_status=eq.pending").await } else { 0 } },
-        supabase_count(ctx, "/feature_requests"), supabase_count(ctx, "/reports?status=eq.open"), supabase_count(ctx, "/help_posts?status=eq.open"));
+        supabase_count(ctx, "/feature_requests?status=not.in.(completed,declined)"), supabase_count(ctx, "/reports?status=eq.open"), supabase_count(ctx, "/help_posts?status=eq.open"));
     let content = match tab {
         "members" => members_tab(ctx, &me, &first(q, "q"), &first(q, "role"), &first(q, "user")).await,
         "bans" => super::admin2::bans_tab(ctx).await,
@@ -59,7 +59,7 @@ pub async fn admin(ctx: &Ctx, q: &Q) -> Response {
                 @if is_admin { div class="ac-stat" { b { (members) } span { "Inscrits" } } }
                 div class="ac-stat" { b { (open_bugs) } span { "Bugs ouverts" } }
                 @if is_admin { div class="ac-stat" { b { (pending_beta) } span { "Candidatures Bêta" } } }
-                div class="ac-stat" { b { (ideas) } span { "Idées proposées" } }
+                div class="ac-stat" { b { (ideas) } span { "Idées ouvertes" } }
                 div class="ac-stat" { b { (open_reports) } span { "Signalements ouverts" } }
                 div class="ac-stat" { b { (open_help) } span { "Sujets d’aide ouverts" } }
             }
@@ -218,7 +218,8 @@ pub fn changelog_fields(c: Option<&serde_json::Value>, default_app: &str) -> Mar
     let rt = c.and_then(|c| jo(c, "release_type")).unwrap_or_else(|| "minor".into());
     let ch = c.and_then(|c| jo(c, "channel")).unwrap_or_else(|| "stable".into());
     // application concernée (les anciennes lignes sans colonne `app` sont des versions de Skript Draft)
-    let app_opts: Vec<(String, String)> = crate::data::get_all_logiciels().iter().map(|a| (a.slug.clone(), a.nom.clone())).collect();
+    let mut app_opts: Vec<(String, String)> = crate::data::get_all_logiciels().iter().map(|a| (a.slug.clone(), a.nom.clone())).collect();
+    app_opts.push(("site".to_string(), "Site internet".to_string()));
     let app_val = c.and_then(|c| jo(c, "app")).unwrap_or_else(|| if default_app.is_empty() { crate::data::DB_APP_SLUG.to_string() } else { default_app.to_string() });
     html! {
         div class="ac-row-split" {
@@ -229,10 +230,10 @@ pub fn changelog_fields(c: Option<&serde_json::Value>, default_app: &str) -> Mar
             div class="ac-field" { span { "Canal" } (select("channel", &chan_opts, &ch, "Choisir…", false, "")) }
             label class="ac-field" { span { "Date de publication " (if c.is_some() { "" } else { "(facultatif)" }) } input class="ac-input" type="datetime-local" name="published_at" value=(if c.is_some() { to_input_date_time(&g("published_at")) } else { String::new() }); }
         }
-        p class="muted small" { b { "Liens de téléchargement" } " : les deux liens Windows sont obligatoires pour publier une version ; macOS et Linux sont facultatifs. Les systèmes compatibles affichés sur le site se déduisent des liens fournis." }
+        p class="muted small" { b { "Liens de téléchargement" } " : les deux liens Windows sont obligatoires pour publier la version d’une application (le site internet n’en a pas besoin) ; macOS et Linux sont facultatifs. Les systèmes compatibles affichés sur le site se déduisent des liens fournis." }
         div class="ac-row-split" {
-            label class="ac-field" { span { "Windows — setup (installateur) *" } input class="ac-input" type="url" name="download_url" value=(g("download_url")) placeholder="https://github.com/…/Setup.exe" maxlength="500" required[c.is_none()]; }
-            label class="ac-field" { span { "Windows — version portable *" } input class="ac-input" type="url" name="portable_url" value=(g("portable_url")) placeholder="https://github.com/…/Portable.exe" maxlength="500" required[c.is_none()]; }
+            label class="ac-field" { span { "Windows — setup (installateur) *" } input class="ac-input" type="url" name="download_url" value=(g("download_url")) placeholder="https://github.com/…/Setup.exe" maxlength="500"; }
+            label class="ac-field" { span { "Windows — version portable *" } input class="ac-input" type="url" name="portable_url" value=(g("portable_url")) placeholder="https://github.com/…/Portable.exe" maxlength="500"; }
         }
         div class="ac-row-split" {
             label class="ac-field" { span { "macOS — setup (facultatif)" } input class="ac-input" type="url" name="mac_url" value=(g("mac_url")) placeholder="https://github.com/…/App.dmg" maxlength="500"; }
@@ -274,6 +275,7 @@ async fn downloads_tab(ctx: &Ctx) -> Markup {
             Err(e) => errors.push(format!("{repo} : {e}")),
         }
     }
+    versions.retain(|v| v.app != "site");
     let (rows, others) = tally(&versions, &assets);
     let apps: std::collections::BTreeSet<&str> = rows.iter().map(|r| r.app.as_str()).collect();
     let total: u64 = assets.iter().map(|a| a.count).sum();
@@ -285,8 +287,8 @@ async fn downloads_tab(ctx: &Ctx) -> Markup {
             @if errors.is_empty() { p { b { (total) } " téléchargements au total" } }
         }
         @for app in apps {
-            section class="ac-card" {
-                h3 { (scope_label(app)) }
+            details class="ac-card dl-app" data-anim-details {
+                summary { (scope_label(app)) span class="muted" { " · " (rows.iter().filter(|r| r.app == app).map(|r| r.total()).sum::<u64>()) " téléchargements" } }
                 div class="dl-table" {
                     table {
                         thead { tr { th { "Version" } @for (os, kind) in KINDS { th { (os) br; (kind) } } th { "Total" } } }
@@ -338,7 +340,7 @@ async fn changelogs_tab(ctx: &Ctx, app_f: &str, cfg_open: &str) -> Markup {
                     @let published = c.get("is_published").and_then(|v| v.as_bool()).unwrap_or(false);
                     article class="ac-item" {
                         div class="ac-meta" {
-                            (pill("neutral", html! { (crate::data::get_logiciel_by_slug(&jo(c, "app").unwrap_or_else(|| crate::data::DB_APP_SLUG.to_string())).map(|a| a.nom.clone()).unwrap_or_default()) }))
+                            (pill("neutral", html! { (scope_label(&jo(c, "app").unwrap_or_else(|| crate::data::DB_APP_SLUG.to_string()))) }))
                             (pill(if beta { "violet" } else { "ok" }, html! { (if beta { "Bêta" } else { "Stable" }) }))
                             (pill("neutral", html! { (release_type_label(&jv(c, "release_type"))) }))
                             b { "v" (jv(c, "version")) }

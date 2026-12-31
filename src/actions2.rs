@@ -39,6 +39,9 @@ pub async fn vote_feature(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) ->
     let feature_id = s(&fd, "feature_id", 50);
     let value: i64 = if s(&fd, "value", 3) == "-1" { -1 } else { 1 };
     if !is_uuid(&feature_id) { return go("/roadmap", "error", "Requête invalide."); }
+    let idea = rest(&ctx, &format!("/feature_requests?select=status&id=eq.{feature_id}"), Opts::default()).await;
+    let Some(status) = first(&idea).and_then(|r| r.get("status").and_then(|v| v.as_str()).map(String::from)) else { return go("/roadmap", "error", "Idée introuvable.") };
+    if crate::format::idea_closed(&status) { return go("/roadmap", "error", "Cette idée est fermée : les votes sont clos."); }
     let existing = rest(&ctx, &format!("/feature_votes?select=value&user_id=eq.{}&feature_id=eq.{feature_id}", profile.id), Opts::default()).await;
     let current = first(&existing).and_then(|r| r.get("value").and_then(|v| v.as_i64()));
     let q = format!("/feature_votes?user_id=eq.{}&feature_id=eq.{feature_id}", profile.id);

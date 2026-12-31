@@ -300,6 +300,55 @@
     });
   });
 
+  /* ---------- FAQ de l'application : même recherche (globale et par catégorie) que dans Skript Draft ---------- */
+  $$("[data-faq]").forEach(function (root) {
+    function norm(t) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u2019/g, "'").toLowerCase(); }
+    var cats = $$("details.faq-cat", root);
+    var globalBox = $('[data-faq-search="all"]', root);
+    var globalNone = $('[data-faq-none="all"]', root);
+    function title(d) { return $(":scope > summary", d).textContent; }
+    function filter(list, query) {
+      var words = norm(query).split(/\s+/).filter(Boolean), total = 0;
+      list.forEach(function (cat) {
+        var inCat = 0;
+        $$("details.faq-sub", cat).forEach(function (sub) {
+          var inSub = 0;
+          $$("details.faq-q", sub).forEach(function (q) {
+            var text = norm(title(cat) + " " + title(sub) + " " + q.textContent);
+            var show = words.every(function (w) { return text.indexOf(w) >= 0; });
+            q.hidden = !show;
+            if (show) inSub++;
+          });
+          sub.hidden = !inSub;
+          if (words.length) sub.open = inSub > 0;
+          inCat += inSub;
+        });
+        if (words.length && inCat) cat.open = true;
+        total += inCat;
+      });
+      return total;
+    }
+    globalBox.addEventListener("input", function () {
+      cats.forEach(function (cat) {
+        var local = $('[data-faq-search="cat"]', cat);
+        local.value = ""; local.hidden = !!globalBox.value;
+        $('[data-faq-none="cat"]', cat).hidden = true;
+      });
+      globalNone.hidden = filter(cats, globalBox.value) > 0;
+      cats.forEach(function (cat) {
+        cat.hidden = !!globalBox.value && !$$("details.faq-q", cat).some(function (q) { return !q.hidden; });
+        if (!globalBox.value) [cat].concat($$("details", cat)).forEach(function (d) { d.open = false; });
+      });
+    });
+    cats.forEach(function (cat) {
+      var local = $('[data-faq-search="cat"]', cat);
+      local.addEventListener("input", function () {
+        $('[data-faq-none="cat"]', cat).hidden = filter([cat], local.value) > 0;
+        if (!local.value) $$("details.faq-sub, details.faq-q", cat).forEach(function (d) { d.open = false; });
+      });
+    });
+  });
+
   /* ---------- Gallery (lightbox) ---------- */
   $$("[data-gallery]").forEach(function (root) {
     var buttons = $$("button.shot", root);

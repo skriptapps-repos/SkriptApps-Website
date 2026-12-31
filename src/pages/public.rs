@@ -257,7 +257,7 @@ pub async fn home(ctx: &Ctx) -> Response {
                 p class="muted" { "Les nouvelles de la suite sont dans les actualités ; tu peux aussi proposer une idée pour n’importe quelle application." }
                 div class="file-btns" {
                     a class="btn" href="/news" { "Actualités" }
-                    a class="btn" href="/roadmap" { "Idées et roadmap" }
+                    a class="btn" href="/roadmap" { "Idées" }
                     a class="btn" href="/changelogs" { "Changelogs" }
                 }
             }
@@ -308,13 +308,14 @@ pub async fn apps_catalog(ctx: &Ctx) -> Response {
 // ---------------------------------------------------------------- /[slug]/… (layout + onglets)
 async fn app_shell(ctx: &Ctx, slug: &str, title: Option<String>, desc: Option<String>, inner: Markup, app: &LiveApp) -> Response {
     let path = ctx.path();
-    let items = vec![
+    let mut items = vec![
         NavItem::new(format!("/{slug}"), "Présentation").exact(),
         NavItem::new(format!("/{slug}/latest"), "Dernière version").exact(),
         NavItem::new(format!("/{slug}/download"), "Télécharger").exact(),
         NavItem::new(format!("/{slug}/changelogs"), "Changelogs").exact(),
         NavItem::new(format!("/{slug}/archives"), "Anciennes versions").exact(),
     ];
+    if slug == crate::data::DB_APP_SLUG { items.push(NavItem::new(format!("/{slug}/aide"), "Aide").exact()); }
     let body = html! {
         div class="app-themed" style=(theme_style(app)) {
             section class="panel app-head" {
@@ -526,4 +527,44 @@ pub async fn app_changelogs(ctx: &Ctx, slug: &str) -> Response {
     let locks = get_app_locks(ctx, slug).await;
     let inner = changelog_list(slug, &app, locks.dl_stable, locks.dl_old);
     app_shell(ctx, slug, Some("Changelogs".into()), None, inner, &app).await
+}
+
+// ---------------------------------------------------------------- /skript-draft/aide (la FAQ rapide de l'application)
+#[derive(serde::Deserialize)]
+struct FaqQ { q: String, r: String }
+#[derive(serde::Deserialize)]
+struct FaqSub { nom: String, questions: Vec<FaqQ> }
+#[derive(serde::Deserialize)]
+struct FaqCat { nom: String, sous: Vec<FaqSub> }
+
+fn draft_faq() -> Vec<FaqCat> { serde_json::from_str(include_str!("../../data/draft-faq.json")).expect("data/draft-faq.json") }
+
+pub async fn app_help(ctx: &Ctx, slug: &str) -> Response {
+    if slug != crate::data::DB_APP_SLUG { return crate::ui::not_found(ctx).await; }
+    let Some(app) = crate::app_data::get_all_apps_live(ctx).await.into_iter().find(|a| a.slug == slug) else { return crate::ui::not_found(ctx).await };
+    let search = |label: &str, scope: &str| html! { input type="search" class="ac-input faq-search" data-faq-search=(scope) placeholder=(label) aria-label=(label); };
+    let inner = html! {
+        section class="ac-card faq" data-faq {
+            h2 { "Aide : FAQ rapide" }
+            (search("Rechercher dans toute la FAQ", "all"))
+            p class="muted faq-none" data-faq-none="all" hidden { "Aucune question ne correspond." }
+            @for cat in draft_faq() {
+                details class="faq-cat" data-anim-details {
+                    summary { (cat.nom) }
+                    (search(&format!("Rechercher dans « {} »", cat.nom), "cat"))
+                    p class="muted faq-none" data-faq-none="cat" hidden { "Aucune question ne correspond." }
+                    @for sub in &cat.sous {
+                        details class="faq-sub" data-anim-details {
+                            summary { (sub.nom) }
+                            @for item in &sub.questions {
+                                details class="faq-q" data-anim-details { summary { (item.q) } p class="faq-a" { (item.r) } }
+                            }
+                        }
+                    }
+                }
+            }
+            p class="muted small" { "Une question plus précise ? Demande sur le " a class="ac-underline" href=(format!("/help?app={slug}")) { "forum d’aide" } "." }
+        }
+    };
+    app_shell(ctx, slug, Some(format!("Aide — {}", app.nom)), None, inner, &app).await
 }

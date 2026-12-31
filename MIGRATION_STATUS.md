@@ -96,3 +96,12 @@ Avant tout déploiement : `cargo generate-lockfile && cargo check`, corriger les
 - Annonces (site et applications) : Tout le monde ; Bêta-testeurs (avec modérateurs et admins) ; Modérateurs (avec admins) ; Administrateurs seuls.
 - Admin > Téléchargements : nombre par version, système et type (compteurs GitHub ; secret `GITHUB_TOKEN` facultatif).
 - Blocages : six fonctions du bloc Code de Skript Draft 1.5.1b4.
+
+## Version 4.10
+- **Base : appliquer `supabase/migration-26.sql`** (envoi de cours refusé à chaque fois ; votes et épinglage sur idées fermées).
+- Présentation de Skript Draft mise à jour ; onglet « Aide » (FAQ rapide de l'application, avec recherche).
+- Idées ouvertes / fermées (public et panel) ; panel accueil : « Idées ouvertes ».
+- Changelogs : « Toute la suite », « Site internet » ou une application ; versions du site publiables depuis l'admin.
+- Forum : « Toute la suite » ; accueil : bouton « Idées » ; lien Bêta-Testeur vers /beta.
+- Téléchargements : une section pliable par application.
+- Restrictions de Skript Draft 1.5.1 (majuscules, nouvelles fonctions).

@@ -411,6 +411,10 @@ pub async fn toggle_pin_idea(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>)
     let id = s(&fd, "id", 50);
     let pin = s(&fd, "pin", 2) == "1";
     if !is_uuid(&id) { return go("/admin?tab=ideas", "error", "Requête invalide."); }
+    if pin {
+        let row = rest(&ctx, &format!("/feature_requests?select=status&id=eq.{id}"), Opts::default()).await.rows::<Value>();
+        if row.first().and_then(|r| r["status"].as_str()).is_none_or(crate::format::idea_closed) { return go("/admin?tab=ideas", "error", "Une idée fermée ne peut pas être épinglée."); }
+    }
     let res = rest(&ctx, &format!("/feature_requests?id=eq.{id}"), Opts { method: Some("PATCH"), body: Some(json!({ "pinned_at": if pin { json!(now_iso()) } else { Value::Null } })), prefer: Some("return=minimal".into()), ..Default::default() }).await;
     if !res.ok { return go("/admin?tab=ideas", "error", &format!("Impossible : {}", rerr(&res))); }
     go("/admin?tab=ideas", "ok", if pin { "Idée épinglée en haut du fil." } else { "Idée désépinglée." })
@@ -500,6 +504,12 @@ async fn notify_release(ctx: &Ctx, app_nom: &str, app_slug: &str, version: &str,
     if res.ok { format!(" {} e-mail(s) de notification envoyé(s).", res.sent) } else { " (notifications non envoyées : domaine non vérifié chez Resend ?)".to_string() }
 }
 
+/// Cible d'une version : une application, ou le site internet.
+fn release_target(slug: &str) -> Option<(String, String)> {
+    if slug == "site" { return Some(("Site internet".to_string(), "site".to_string())); }
+    crate::data::get_logiciel_by_slug(slug).map(|a| (a.nom.clone(), a.slug.clone()))
+}
+
 pub async fn create_changelog(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> Response {
     req!(require_admin(&ctx));
     let version = s(&fd, "version", 30);
@@ -511,7 +521,7 @@ pub async fn create_changelog(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>
     let content = s(&fd, "content", 10000);
     let published_raw = s(&fd, "published_at", 40);
     let app_slug = s(&fd, "app", 60);
-    let Some(app) = crate::data::get_logiciel_by_slug(&app_slug) else { return go("/admin?tab=changelogs", "error", "Choisis l’application concernée.") };
+    let Some((app_nom, app_id)) = release_target(&app_slug) else { return go("/admin?tab=changelogs", "error", "Choisis l’application ou le site concerné.") };
     let (false, false, Some(release_type), Some(channel)) = (version.is_empty(), title.is_empty(), release_type, channel) else { return go("/admin?tab=changelogs", "error", "Version, titre, type et canal sont obligatoires.") };
     let mac_url = s(&fd, "mac_url", 500);
     let mac_portable_url = s(&fd, "mac_portable_url", 500);
@@ -519,13 +529,15 @@ pub async fn create_changelog(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>
     let linux_portable_url = s(&fd, "linux_portable_url", 500);
     if [&download_url, &portable_url, &mac_url, &mac_portable_url, &linux_url, &linux_portable_url].iter().any(|u| !u.is_empty() && !is_http_url(u)) { return go("/admin?tab=changelogs", "error", "Les liens de téléchargement doivent commencer par http(s)://.") }
 
-    if download_url.is_empty() || portable_url.is_empty() { return go("/admin?tab=changelogs", "error", "Les deux liens Windows (setup et portable) sont obligatoires pour publier une version."); }
+    // le site internet n'a rien à télécharger : liens facultatifs, canal stable seulement
+    if app_id == "site" && channel != "stable" { return go("/admin?tab=changelogs", "error", "Une version du site se publie sur le canal stable."); }
+    if app_id != "site" && (download_url.is_empty() || portable_url.is_empty()) { return go("/admin?tab=changelogs", "error", "Les deux liens Windows (setup et portable) sont obligatoires pour publier une version."); }
     let res = rest(&ctx, "/changelogs", Opts::post(json!({
-        "version": version, "title": title, "release_type": release_type, "channel": channel, "app": app.slug, "content": nz(content), "download_url": nz(download_url.clone()), "portable_url": nz(portable_url.clone()), "mac_url": nz(mac_url), "mac_portable_url": nz(mac_portable_url), "linux_url": nz(linux_url), "linux_portable_url": nz(linux_portable_url),
+        "version": version, "title": title, "release_type": release_type, "channel": channel, "app": app_id, "content": nz(content), "download_url": nz(download_url.clone()), "portable_url": nz(portable_url.clone()), "mac_url": nz(mac_url), "mac_portable_url": nz(mac_portable_url), "linux_url": nz(linux_url), "linux_portable_url": nz(linux_portable_url),
         "is_published": true, "published_at": crate::format::paris_local_to_iso(&published_raw).unwrap_or_else(now_iso) }))).await;
     if !res.ok { return go("/admin?tab=changelogs", "error", &format!("Publication impossible : {}", rerr(&res))); }
-    let note = notify_release(&ctx, &app.nom, &app.slug, &version, &title, channel, release_type, &download_url, &portable_url).await;
-    go("/admin?tab=changelogs", "ok", &format!("{} {version} publiée ({channel}).{note}", app.nom))
+    let note = if app_id == "site" { String::new() } else { notify_release(&ctx, &app_nom, &app_id, &version, &title, channel, release_type, &download_url, &portable_url).await };
+    go("/admin?tab=changelogs", "ok", &format!("{} {version} publiée ({channel}).{note}", app_nom))
 }
 
 pub async fn update_changelog(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>) -> Response {
@@ -540,7 +552,7 @@ pub async fn update_changelog(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>
     let content = s(&fd, "content", 10000);
     let published_raw = s(&fd, "published_at", 40);
     let app_slug = s(&fd, "app", 60);
-    let Some(app) = crate::data::get_logiciel_by_slug(&app_slug) else { return go("/admin?tab=changelogs", "error", "Choisis l’application concernée.") };
+    let Some((_, app_id)) = release_target(&app_slug) else { return go("/admin?tab=changelogs", "error", "Choisis l’application ou le site concerné.") };
     let (true, false, false, Some(release_type), Some(channel)) = (is_uuid(&id), version.is_empty(), title.is_empty(), release_type, channel) else { return go("/admin?tab=changelogs", "error", "Version, titre, type et canal sont obligatoires.") };
     let mac_url = s(&fd, "mac_url", 500);
     let mac_portable_url = s(&fd, "mac_portable_url", 500);
@@ -548,8 +560,8 @@ pub async fn update_changelog(Extension(ctx): Extension<Ctx>, Form(fd): Form<Fd>
     let linux_portable_url = s(&fd, "linux_portable_url", 500);
     if [&download_url, &portable_url, &mac_url, &mac_portable_url, &linux_url, &linux_portable_url].iter().any(|u| !u.is_empty() && !is_http_url(u)) { return go("/admin?tab=changelogs", "error", "Les liens de téléchargement doivent commencer par http(s)://.") }
 
-    if on(&fd, "is_published") && (download_url.is_empty() || portable_url.is_empty()) { return go("/admin?tab=changelogs", "error", "Les deux liens Windows (setup et portable) sont obligatoires pour une version publiée."); }
-    let mut body = json!({ "version": version, "title": title, "release_type": release_type, "channel": channel, "app": app.slug, "content": nz(content), "download_url": nz(download_url), "portable_url": nz(portable_url), "mac_url": nz(mac_url), "mac_portable_url": nz(mac_portable_url), "linux_url": nz(linux_url), "linux_portable_url": nz(linux_portable_url), "is_published": on(&fd, "is_published") });
+    if app_id != "site" && on(&fd, "is_published") && (download_url.is_empty() || portable_url.is_empty()) { return go("/admin?tab=changelogs", "error", "Les deux liens Windows (setup et portable) sont obligatoires pour une version publiée."); }
+    let mut body = json!({ "version": version, "title": title, "release_type": release_type, "channel": channel, "app": app_id, "content": nz(content), "download_url": nz(download_url), "portable_url": nz(portable_url), "mac_url": nz(mac_url), "mac_portable_url": nz(mac_portable_url), "linux_url": nz(linux_url), "linux_portable_url": nz(linux_portable_url), "is_published": on(&fd, "is_published") });
     if let Some(p) = crate::format::paris_local_to_iso(&published_raw) { body["published_at"] = json!(p); }
     let res = rest(&ctx, &format!("/changelogs?id=eq.{id}"), Opts { method: Some("PATCH"), body: Some(body), ..Default::default() }).await;
     if !res.ok { return go("/admin?tab=changelogs", "error", &format!("Modification impossible : {}", rerr(&res))); }
@@ -623,7 +635,7 @@ pub async fn update_feature_status(Extension(ctx): Extension<Ctx>, Form(fd): For
     let id = s(&fd, "id", 50);
     let status = one_of(&FEATURE_STATUSES, &s(&fd, "status", 20));
     let (true, Some(status)) = (is_uuid(&id), status) else { return go("/admin?tab=ideas", "error", "Requête invalide.") };
-    let res = rest(&ctx, &format!("/feature_requests?id=eq.{id}"), Opts { method: Some("PATCH"), body: Some(json!({ "status": status })), ..Default::default() }).await;
+    let res = rest(&ctx, &format!("/feature_requests?id=eq.{id}"), Opts { method: Some("PATCH"), body: Some(if crate::format::idea_closed(status) { json!({ "status": status, "pinned_at": Value::Null }) } else { json!({ "status": status }) }), ..Default::default() }).await;
     if !res.ok { return go("/admin?tab=ideas", "error", &format!("Mise à jour impossible : {}", rerr(&res))); }
     go("/admin?tab=ideas", "ok", "Statut de l’idée mis à jour.")
 }
