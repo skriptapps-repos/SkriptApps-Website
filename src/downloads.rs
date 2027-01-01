@@ -19,7 +19,7 @@ impl Row {
 #[derive(Debug, Clone)]
 pub struct Asset { pub url: String, pub name: String, pub tag: String, pub count: u64 }
 
-fn key(url: &str) -> String {
+pub fn key(url: &str) -> String {
     percent_encoding::percent_decode_str(url.split(['?', '#']).next().unwrap_or("")).decode_utf8_lossy().to_lowercase()
 }
 

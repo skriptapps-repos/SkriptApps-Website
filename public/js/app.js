@@ -349,6 +349,86 @@
     });
   });
 
+  /* ---------- Téléchargements (panel admin) : menus déroulants et graphique ---------- */
+  $$("[data-dl-stats]").forEach(function (root) {
+    var data = JSON.parse(root.getAttribute("data-dl-stats"));
+    var choice = { period: "24h", app: "", os: "", kind: "" };
+    var box = $("[data-dl-chart]", root);
+
+    function wanted(key) {
+      var p = key.split("|");
+      return (!choice.app || p[0] === choice.app) && (!choice.os || p[1] === choice.os) && (!choice.kind || p[2] === choice.kind);
+    }
+    function svg(tag, attrs, text) {
+      var n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+      if (text !== undefined) n.textContent = text;
+      return n;
+    }
+    function draw() {
+      var period = data.periods[choice.period];
+      var values = period.labels.map(function () { return 0; });
+      Object.keys(period.series).filter(wanted).forEach(function (k) { period.series[k].forEach(function (n, i) { values[i] += n; }); });
+      var total = Object.keys(data.totals).filter(wanted).reduce(function (sum, k) { return sum + data.totals[k]; }, 0);
+      var inPeriod = values.reduce(function (a, b) { return a + b; }, 0);
+      $("[data-dl-total]", root).textContent = total.toLocaleString("fr-FR");
+      $("[data-dl-period]", root).textContent = inPeriod.toLocaleString("fr-FR");
+      // largeur réelle : le texte garde sa taille, sur téléphone comme sur grand écran
+      var W = Math.max(280, box.clientWidth), H = 240, left = 34, bottom = 24, top = 18;
+      var max = Math.max(4, Math.ceil(Math.max.apply(null, values) / 4) * 4);
+      var chart = svg("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H });
+      for (var g = 0; g <= 4; g++) {
+        var y = top + (H - top - bottom) * (1 - g / 4);
+        chart.appendChild(svg("line", { x1: left, x2: W, y1: y, y2: y, class: "dl-grid" }));
+        chart.appendChild(svg("text", { x: left - 6, y: y + 4, "text-anchor": "end" }, String(max * g / 4)));
+      }
+      var step = (W - left) / values.length, every = Math.ceil(46 / step);
+      values.forEach(function (v, i) {
+        var h = (H - top - bottom) * v / max, x = left + step * i + step * 0.18;
+        var bar = svg("rect", { x: x, y: H - bottom - h, width: step * 0.64, height: h, rx: 4, class: "dl-bar" });
+        bar.appendChild(svg("title", {}, period.labels[i] + " : " + v));
+        chart.appendChild(bar);
+        if (v) chart.appendChild(svg("text", { x: x + step * 0.32, y: H - bottom - h - 5, "text-anchor": "middle", class: "dl-value" }, String(v)));
+        if ((values.length - 1 - i) % every === 0) chart.appendChild(svg("text", { x: x + step * 0.32, y: H - 6, "text-anchor": "middle" }, period.labels[i]));
+      });
+      box.replaceChildren(chart);
+      box.setAttribute("aria-label", "Téléchargements sur la période : " + inPeriod + ". " + period.labels.map(function (l, i) { return l + " " + values[i]; }).join(", "));
+    }
+
+    var menus = $$("[data-dd]", root);
+    function close(dd) { dd.classList.remove("open"); $(".dd-btn", dd).setAttribute("aria-expanded", "false"); }
+    menus.forEach(function (dd) {
+      var button = $(".dd-btn", dd), items = $$("[data-value]", dd);
+      function open() {
+        menus.forEach(close);
+        dd.classList.add("open");
+        button.setAttribute("aria-expanded", "true");
+        (items.filter(function (i) { return i.getAttribute("aria-selected") === "true"; })[0] || items[0]).focus({ preventScroll: true });
+      }
+      function pick(item) {
+        items.forEach(function (i) { i.setAttribute("aria-selected", String(i === item)); });
+        $("span", button).textContent = item.textContent;
+        choice[dd.getAttribute("data-dd")] = item.getAttribute("data-value");
+        close(dd);
+        button.focus();
+        draw();
+      }
+      button.addEventListener("click", function () { if (dd.classList.contains("open")) close(dd); else open(); });
+      items.forEach(function (item, n) {
+        item.addEventListener("click", function () { pick(item); });
+        item.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(item); }
+          else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); items[(n + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus(); }
+        });
+      });
+      dd.addEventListener("keydown", function (e) { if (e.key === "Escape") { close(dd); button.focus(); } });
+      dd.addEventListener("focusout", function (e) { if (e.relatedTarget && !dd.contains(e.relatedTarget)) close(dd); });
+    });
+    document.addEventListener("click", function (e) { menus.forEach(function (dd) { if (!dd.contains(e.target)) close(dd); }); });
+    window.addEventListener("resize", draw);
+    draw();
+  });
+
   /* ---------- Gallery (lightbox) ---------- */
   $$("[data-gallery]").forEach(function (root) {
     var buttons = $$("button.shot", root);

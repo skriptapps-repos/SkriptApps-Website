@@ -310,7 +310,7 @@ pub async fn render(ctx: &Ctx, page: Page) -> Response {
                         (top)
                         main { (page.body) }
                         footer class="panel foot" {
-                            span { "© 2026 Skript Apps · v" (SITE_VERSION) }
+                            span { "© " (current_year()) " Skript Apps · v" (SITE_VERSION) }
                             nav {
                                 a href="/apps" { "Applications" }
                                 a href="/changelogs" { "Changelogs" }
@@ -341,4 +341,10 @@ pub async fn not_found(ctx: &Ctx) -> Response {
         }
     };
     render(ctx, Page { title: None, description: None, status: StatusCode::NOT_FOUND, body }).await
+}
+
+/// Année en cours à Paris : le pied de page change tout seul au 1er janvier.
+fn current_year() -> i32 {
+    use chrono::Datelike;
+    chrono::Utc::now().with_timezone(&chrono_tz::Europe::Paris).year()
 }

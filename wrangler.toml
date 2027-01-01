@@ -11,4 +11,5 @@ command = "curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --defa
 directory = "public"
 
 [triggers]
-crons = ["0 10 */4 * *"]
+# relevé des téléchargements toutes les 2 heures ; maintien de la base active tous les 4 jours
+crons = ["0 */2 * * *", "0 10 */4 * *"]

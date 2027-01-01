@@ -105,3 +105,9 @@ Avant tout déploiement : `cargo generate-lockfile && cargo check`, corriger les
 - Forum : « Toute la suite » ; accueil : bouton « Idées » ; lien Bêta-Testeur vers /beta.
 - Téléchargements : une section pliable par application.
 - Restrictions de Skript Draft 1.5.1 (majuscules, nouvelles fonctions).
+
+## Version 4.11
+- **Base : appliquer `supabase/migration-27.sql`** (historique des téléchargements). Secrets requis : `SUPABASE_SERVICE_ROLE_KEY`, `GITHUB_TOKEN` conseillé.
+- Téléchargements : graphique (24 h, semaine, mois, an) avec filtres application, système et type.
+- Nouveau déclencheur toutes les 2 heures (relevé des compteurs GitHub).
+- Bugs : « Supprimer ce bug » animé. Pied de page : année automatique.

@@ -495,7 +495,7 @@ pub async fn bugs_tab(ctx: &Ctx, app_f: &str) -> Markup {
                             label class="ac-field" { span { "Note visible par le membre" } textarea class="ac-input" name="admin_note" maxlength="2000" style="min-height:70px" { (jv(b, "admin_note")) } }
                             div { button type="submit" class="btn btn-primary" { "Enregistrer" } }
                         }
-                        details class="ac-revoke" {
+                        details class="ac-revoke" data-anim-details {
                             summary { "Supprimer ce bug" }
                             p class="muted small" { "Suppression définitive." }
                             form action="/actions/delete-bug" method="post" { (hid("id", &jv(b, "id"))) button type="submit" class="btn ac-btn-danger" { "Confirmer la suppression" } }

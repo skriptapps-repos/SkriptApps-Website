@@ -250,32 +250,58 @@ pub fn changelog_fields(c: Option<&serde_json::Value>, default_app: &str) -> Mar
     }
 }
 
+/// Menu déroulant au style du site (ouverture et fermeture animées, clavier).
+fn dropdown(name: &str, label: &str, options: &[(String, String)]) -> Markup {
+    html! {
+        div class="dd" data-dd=(name) {
+            span class="dd-label" { (label) }
+            button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false" { span { (options[0].1) } i aria-hidden="true" { "▾" } }
+            ul class="dd-menu" role="listbox" aria-label=(label) {
+                @for (k, (value, text)) in options.iter().enumerate() {
+                    li role="option" tabindex="-1" data-value=(value) aria-selected=(if k == 0 { "true" } else { "false" }) { (text) }
+                }
+            }
+        }
+    }
+}
+
+fn download_chart(data: &serde_json::Value, error: Option<&str>) -> Markup {
+    let list = |v: &[(&str, &str)]| v.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect::<Vec<_>>();
+    let mut apps = list(&[("", "Toutes les applications")]);
+    apps.extend(crate::data::get_all_logiciels().iter().filter(|a| !a.versions.is_empty()).map(|a| (a.slug.clone(), a.nom.clone())));
+    html! {
+        section class="ac-card dl-stats" data-dl-stats=(data.to_string()) {
+            h3 { "Statistiques des téléchargements" }
+            div class="dd-row" {
+                (dropdown("period", "Période", &list(&[("24h", "24 heures"), ("7d", "1 semaine"), ("30d", "1 mois"), ("1y", "1 an")])))
+                (dropdown("app", "Application", &apps))
+                (dropdown("os", "Système", &list(&[("", "Tous OS"), ("Windows", "Windows"), ("macOS", "macOS"), ("Linux", "Linux")])))
+                (dropdown("kind", "Type", &list(&[("", "Tout"), ("Setup", "Setup"), ("Portable", "Portable")])))
+            }
+            div class="dl-figures" {
+                p { b data-dl-total { "0" } span { "téléchargements depuis toujours" } }
+                p { b data-dl-period { "0" } span { "sur la période choisie" } }
+            }
+            div class="dl-chart" data-dl-chart role="img" aria-label="Téléchargements sur la période" {}
+            @if let Some(e) = error { p class="ac-warn" role="alert" { "Historique indisponible : " (e) } }
+            p class="muted small" { "L’historique commence à la mise en place de la 4.11 : GitHub ne date pas les téléchargements passés. Un relevé toutes les 2 heures, heure de Paris." }
+        }
+    }
+}
+
 async fn downloads_tab(ctx: &Ctx) -> Markup {
-    use crate::downloads::{fetch, repos, tally, VersionLinks, KINDS};
-    let res = rest(ctx, "/changelogs?order=published_at.desc&limit=200", Opts::default()).await;
-    let mut versions: Vec<VersionLinks> = res.rows::<serde_json::Value>().iter().map(|c| {
-        let g = |k: &str| c.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
-        let channel = if g("channel") == "beta" { "beta".into() } else { "stable".into() };
-        VersionLinks { app: g("app"), version: g("version"), channel, urls: ["download_url", "portable_url", "mac_url", "mac_portable_url", "linux_url", "linux_portable_url"].map(g) }
-    }).collect();
-    // versions inscrites dans le code du site, si la base ne les a pas
-    for app in crate::data::get_all_logiciels() {
-        for v in &app.versions {
-            if versions.iter().any(|x| x.app == app.slug && x.version == v.version) { continue; }
-            let url = |f: Option<&crate::data::FileRef>| f.map(|f| f.url.clone()).unwrap_or_default();
-            versions.push(VersionLinks { app: app.slug.clone(), version: v.version.clone(), channel: "stable".into(),
-                urls: [v.setup.url.clone(), url(v.portable.as_ref()), url(v.mac_setup.as_ref()), url(v.mac_portable.as_ref()), url(v.linux_setup.as_ref()), url(v.linux_portable.as_ref())] });
-        }
-    }
-    let mut assets = Vec::new();
-    let mut errors = Vec::new();
-    for repo in repos(&versions) {
-        match fetch(&repo).await {
-            Ok(list) => assets.extend(list),
-            Err(e) => errors.push(format!("{repo} : {e}")),
-        }
-    }
-    versions.retain(|v| v.app != "site");
+    use crate::downloads::{tally, KINDS};
+    use crate::download_stats as stats;
+    let res = rest(ctx, "/changelogs?order=published_at.desc&limit=500", Opts::default()).await;
+    let versions = stats::versions_from(&res.rows::<serde_json::Value>());
+    let (tagged, errors) = stats::read_assets(&versions).await;
+    // un relevé à l'ouverture de l'onglet, en plus de ceux toutes les 2 heures
+    let items = stats::classify(&versions, &tagged);
+    let now = chrono::Utc::now();
+    let history = match stats::record(&items).await { Ok(()) => stats::events(now).await, Err(e) => Err(e) };
+    let data = stats::payload(&items, history.as_deref().unwrap_or(&[]), now);
+    let history_error = history.err();
+    let assets: Vec<crate::downloads::Asset> = tagged.into_iter().map(|(_, a)| a).collect();
     let (rows, others) = tally(&versions, &assets);
     let apps: std::collections::BTreeSet<&str> = rows.iter().map(|r| r.app.as_str()).collect();
     let total: u64 = assets.iter().map(|a| a.count).sum();
@@ -284,8 +310,9 @@ async fn downloads_tab(ctx: &Ctx) -> Markup {
             h2 { "Téléchargements" }
             p class="muted small" { "Compteurs des Releases GitHub, tous les téléchargements depuis la publication de chaque fichier. « — » : pas de fichier, ou fichier hébergé ailleurs que sur GitHub." }
             @for e in &errors { p class="ac-warn" role="alert" { "Lecture impossible — " (e) } }
-            @if errors.is_empty() { p { b { (total) } " téléchargements au total" } }
+            @if errors.is_empty() { p { b { (total) } " fichiers téléchargés au total sur GitHub, fichiers annexes compris" } }
         }
+        (download_chart(&data, history_error.as_deref()))
         @for app in apps {
             details class="ac-card dl-app" data-anim-details {
                 summary { (scope_label(app)) span class="muted" { " · " (rows.iter().filter(|r| r.app == app).map(|r| r.total()).sum::<u64>()) " téléchargements" } }

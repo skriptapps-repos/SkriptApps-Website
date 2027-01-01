@@ -18,6 +18,7 @@ pub mod app_data;
 pub mod config;
 pub mod ctx;
 pub mod data;
+pub mod download_stats;
 pub mod downloads;
 pub mod format;
 pub mod locks;
