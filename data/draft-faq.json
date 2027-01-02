@@ -118,6 +118,37 @@
   ]
  },
  {
+  "nom": "Étude et sciences",
+  "sous": [
+   {
+    "nom": "Réviser",
+    "questions": [
+     {
+      "q": "Comment réviser en cartes mémoire ?",
+      "r": "Masque des passages, puis ouvre Insertion > Cartes (ou Alt+Q > cartes mémoire)."
+     },
+     {
+      "q": "Comment revoir une ancienne version ?",
+      "r": "Insertion > Versions affiche l’ancienne et l’actuelle côte à côte avant de restaurer."
+     }
+    ]
+   },
+   {
+    "nom": "Relier et illustrer",
+    "questions": [
+     {
+      "q": "Comment utiliser le graphe ?",
+      "r": "Écris des liens [[ ]] ou des étiquettes comme #théorème, puis ouvre Graphe dans la barre latérale."
+     },
+     {
+      "q": "Comment faire une carte mentale ?",
+      "r": "Insertion > Carte mentale : une idée par ligne, décalée avec Tab."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "nom": "Compte, sécurité et IA",
   "sous": [
    {
